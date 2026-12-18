@@ -762,6 +762,7 @@
       e.preventDefault();
       const row = {
         permit_no: document.getElementById('p-no').value.trim(),
+        permit_type: document.getElementById('p-type').value,
         scan_code: document.getElementById('p-scan-code').value.trim() || document.getElementById('p-no').value.trim(),
         status: document.getElementById('p-status').value,
         quantity: Number(document.getElementById('p-qty').value),
