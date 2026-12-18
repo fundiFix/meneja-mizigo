@@ -1,19 +1,27 @@
+
 {
-  "name": "Meneja wa Vibali, Oda & Usafirishaji",
-  "short_name": "Meneja Mizigo",
-  "description": "Mfumo wa kusimamia vibali kwa tani, scan, oda za wateja, sahihi za kupokea mzigo na ripoti.",
+  "id": "./rok-mzigo-meneja",
+  "name": "ROK MZIGO MENEJA",
+  "short_name": "ROK MZIGO",
+  "description": "Mfumo wa kusimamia vibali, scan, oda za wateja, sahihi za kupokea mizigo na usafirishaji.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
-  "theme_color": "#0f766e",
+  "theme_color": "#c8102e",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
