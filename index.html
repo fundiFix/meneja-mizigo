@@ -1,1 +1,1226 @@
-<!DOCTYPE html> <html lang="sw"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> <meta name="theme-color" content="#0f766e" /> <title>Meneja wa Vibali, Scan, Oda & Usafirishaji</title> <link rel="manifest" href="manifest.json" /> <link rel="icon" type="image/svg+xml" href="icon.svg" /> <link rel="apple-touch-icon" href="icon.svg" /> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script> <style> :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --danger: #dc2626; --success: #16a34a; --warning: #d97706; --info: #2563eb; } * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; } .container { max-width: 900px; margin: 0 auto; padding: 16px; } header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.1); } header h1 { margin: 0; font-size: 1.1rem; } .user-info { font-size: 0.8rem; opacity: 0.9; } .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); } h2, h3 { margin-top: 0; color: var(--primary-dark); } .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; } label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); } input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; } button { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; } button:hover { background: var(--primary-dark); } button.secondary { background: #475569; } button.info { background: var(--info); } button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; } button.success { background: var(--success); } button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); } button.sm { padding: 6px 10px; font-size: 0.82rem; } .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; } .badge-scan { background: #dbeafe; color: #1d4ed8; } .badge-active { background: #fef3c7; color: #b45309; } .badge-completed { background: #dcfce7; color: #15803d; } .badge-pending { background: #fef3c7; color: var(--warning); } .badge-delivered { background: #dcfce7; color: var(--success); } .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; } .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; } .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 50; } .nav-btn { background: none; color: var(--muted); border: none; padding: 6px 8px; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 2px; } .nav-btn.active { color: var(--primary); font-weight: 700; background: none; } .item-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fafafa; } .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; } .meta { font-size: 0.85rem; color: var(--muted); margin: 4px 0; } .sig-thumb, .scan-thumb { max-width: 130px; max-height: 65px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; margin-top: 6px; cursor: pointer; object-fit: cover; } #qr-reader { width: 100%; max-width: 400px; margin: 12px auto; border-radius: 10px; overflow: hidden; } .scan-box { display: flex; gap: 8px; margin-top: 8px; } .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px; } .modal-backdrop.open { display: flex; } .modal { background: white; border-radius: 12px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; } canvas#sig-canvas { border: 2px dashed var(--primary); border-radius: 8px; background: #fff; width: 100%; height: 180px; touch-action: none; cursor: crosshair; } .table-wrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; } th, td { border: 1px solid var(--border); padding: 8px; text-align: left; } th { background: #f8fafc; } .banner-demo { background: #fef9c3; color: #854d0e; padding: 8px 12px; font-size: 0.82rem; text-align: center; border-bottom: 1px solid #fde047; } .hidden { display: none !important; } @media print { header, .bottom-nav, .no-print, .banner-demo { display: none !important; } body { background: white; padding: 0; } .card { box-shadow: none; border: none; padding: 0; } } </style> </head> <body> <div id="auth-section" class="container" style="max-width: 420px; margin-top: 40px;"> <div class="card"> <h2 style="text-align: center;">Meneja wa Mizigo & Vibali</h2> <p id="mode-info" style="font-size: 0.85rem; color: var(--muted); text-align: center;"></p> <form id="auth-form"> <div style="margin-bottom: 12px;"> <label>Barua Pepe (Email)</label> <input type="email" id="auth-email" required placeholder="mfano@biashara.co.tz" /> </div> <div style="margin-bottom: 16px;"> <label>Neno la Siri (Password)</label> <input type="password" id="auth-password" required minlength="6" placeholder="Angalau herufi 6" /> </div> <button type="submit" style="width: 100%;" id="auth-submit-btn">Ingia (Login)</button> </form> <div style="text-align: center; margin-top: 12px;"> <button type="button" class="outline" style="width: 100%;" onclick="toggleAuthMode()" id="auth-toggle-btn"> Huna akaunti? Jisajili hapa </button> </div> </div> </div> <div id="app-section" class="hidden"> <div id="demo-banner" class="banner-demo hidden"> Hali ya Majaribio (Simu hii pekee). Weka funguo za Supabase kwenye code ili kuhifadhi Cloud. </div> <header> <div> <h1>Meneja Mizigo</h1> <div class="user-info" id="user-display"></div> </div> <button class="danger" onclick="logout()">Toka</button> </header> <div class="container"> <div id="tab-scan" class="tab-content"> <div class="card"> <h3>📷 Scan Kibali (Kabla au Wakati wa Oda)</h3> <p class="meta">Scan Barcode/QR ya kibali kwa kamera au andika namba yake ili kukitafuta haraka.</p> <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;"> <button type="button" class="info" id="btn-start-scan" onclick="startScanner()">📷 Washa Kamera Ku-Scan</button> <button type="button" class="danger hidden" id="btn-stop-scan" onclick="stopScanner()">✖ Funga Kamera</button> </div> <div id="qr-reader" class="hidden"></div> <label>Au Ingiza / Scan Namba ya Kibali:</label> <div class="scan-box"> <input type="text" id="scan-input" placeholder="Mfano: KBL-001 au Barcode" /> <button type="button" onclick="handleManualScan()">Tafuta / Scan</button> </div> </div> <div id="scan-result-area"></div> <div class="card"> <h3>Vibali Visivyo na Oda</h3> <div id="scan-waiting-list"></div> </div> </div> <div id="tab-permits" class="tab-content hidden"> <div class="card"> <h3>Ongeza Kibali Kipya</h3> <form id="permit-form"> <div class="grid"> <div> <label>Namba / Jina la Kibali *</label> <input type="text" id="p-no" required placeholder="Mfano: KBL-001" /> </div> <div> <label>Barcode / Scan Code (Hiari)</label> <input type="text" id="p-scan-code" placeholder="Kama ina barcode tofauti" /> </div> <div> <label>Hali ya Kibali *</label> <select id="p-status"> <option value="scan">Havina Oda</option> <option value="active">Kime Scan</option> <option value="completed">Kimemalizika</option> </select> </div> <div> <label>Idadi (Safari / Vipande) *</label> <input type="number" id="p-qty" required min="1" step="any" value="1" /> </div> <div> <label>Jumla ya Tani *</label> <input type="number" id="p-tons" required min="0.01" step="any" placeholder="Mfano: 30" /> </div> <div> <label>Tarehe ya Kibali *</label> <input type="date" id="p-date" required /> </div> </div> <div class="grid" style="margin-top: 10px;"> <div> <label>Picha / Scan ya Karatasi ya Kibali (Hiari)</label> <input type="file" id="p-scan-file" accept="image/*" capture="environment" onchange="previewPermitFile(this, 'p-img-preview')" /> <img id="p-img-preview" class="scan-thumb hidden" alt="Picha ya Kibali" /> </div> <div> <label>Maelezo (Hiari)</label> <input type="text" id="p-notes" placeholder="Mfano: Mzigo wa Dar - Mwanza" /> </div> </div> <button type="submit" style="margin-top: 12px;">Hifadhi Kibali</button> </form> </div> <div class="card"> <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"> <h3 style="margin: 0;">Orodha ya Vibali & Salio</h3> <select id="permit-filter" onchange="renderPermits()" style="width: auto; padding: 6px;"> <option value="all">Vibali Vyote</option> <option value="scan">Havina Oda</option> <option value="active">Vime Scan</option> <option value="completed">Vilivyokamilika</option> </select> </div> <div id="permits-list"></div> </div> </div> <div id="tab-orders" class="tab-content hidden"> <div class="card"> <h3>Ingiza Oda Mpya ya Mteja</h3> <form id="order-form"> <div class="grid"> <div> <label>Chagua Kibali *</label> <select id="o-permit" required></select> </div> <div> <label>Jina la Mteja *</label> <input type="text" id="o-customer" required list="customer-options" placeholder="Chagua jina lililopo au andika mteja mpya" autocomplete="off" /> <datalist id="customer-options"></datalist> </div> <div> <label>Simu ya Mteja</label> <input type="tel" id="o-phone" placeholder="07..." /> </div> <div> <label>Eneo la Kupeleka Mzigo</label> <input type="text" id="o-dest" placeholder="Mtaa / Mji" /> </div> <div> <label>Idadi</label> <input type="number" id="o-qty" min="1" step="any" value="1" /> </div> <div> <label>Kiasi cha Tani *</label> <input type="number" id="o-tons" required min="0.01" step="any" placeholder="Mfano: 5" /> </div> <div> <label>Tarehe ya Oda *</label> <input type="date" id="o-date" required /> </div> </div> <button type="submit" style="margin-top: 12px;">Hifadhi Oda</button> </form> </div> <div class="card"> <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"> <h3 style="margin: 0;">Oda & Usafirishaji</h3> <select id="order-filter" onchange="renderOrders()" style="width: auto; padding: 6px;"> <option value="all">Oda Zote</option> <option value="pending">Zinazosubiri Kupelekwa</option> <option value="delivered">Zilizofikishwa (Zina Sahihi)</option> </select> </div> <div id="orders-list"></div> </div> <div class="card"> <h3>Wateja na Historia ya Oda</h3> <p class="meta">Kila mteja atasajiliwa mara moja. Chagua jina lake kwenye oda mpya; oda zake zote zitaunganishwa hapa.</p> <div id="customers-list"></div> </div> <div class="card hidden" id="customer-history-card"> <div class="item-header"><h3 id="customer-history-title">Historia ya Mteja</h3><button class="secondary sm" type="button" onclick="closeCustomerHistory()">Funga</button></div> <div id="customer-history-list"></div> </div> </div> <div id="tab-reports" class="tab-content hidden"> <div class="card no-print"> <h3>Chagua Muda wa Ripoti</h3> <div class="grid"> <div> <label>Kuanzia Tarehe</label> <input type="date" id="rep-from" /> </div> <div> <label>Mpaka Tarehe</label> <input type="date" id="rep-to" /> </div> </div> <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;"> <button type="button" onclick="renderReport()">Onyesha Ripoti</button> <button type="button" class="success" onclick="downloadCSV()">Pakua Excel (CSV)</button> <button type="button" class="secondary" onclick="window.print()">Chapisha / Hifadhi PDF</button> </div> </div> <div class="card" id="report-area"> <h3>Ripoti ya Oda na Usafirishaji</h3> <p id="rep-period-text" class="meta"></p> <div id="rep-summary" class="grid" style="margin-bottom: 12px;"></div> <div class="table-wrap"> <table> <thead> <tr> <th>Tarehe</th> <th>Mteja</th> <th>Kibali</th> <th>Idadi</th> <th>Tani</th> <th>Hali</th> <th>Sahihi ya Mteja</th> </tr> </thead> <tbody id="rep-tbody"></tbody> </table> </div> </div> </div> </div> <nav class="bottom-nav"> <button class="nav-btn active" onclick="switchTab('scan', this)">📷 Scan</button> <button class="nav-btn" onclick="switchTab('permits', this)">📋 Vibali</button> <button class="nav-btn" onclick="switchTab('orders', this)">🚚 Oda & Sahihi</button> <button class="nav-btn" onclick="switchTab('reports', this)">📊 Ripoti</button> </nav> </div> <div id="sig-modal" class="modal-backdrop"> <div class="modal"> <h3>Thibitisha Kupokea Mzigo</h3> <p id="sig-order-info" class="meta"></p> <label>Mteja aweke sahihi hapa chini:</label> <canvas id="sig-canvas" width="360" height="180"></canvas> <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 12px;"> <button type="button" class="outline" onclick="clearCanvas()">Futa</button> <div style="display: flex; gap: 8px;"> <button type="button" class="secondary" onclick="closeSigModal()">Ghairi</button> <button type="button" class="success" onclick="saveSignature()">Hifadhi Sahihi</button> </div> </div> </div> </div> <div id="img-modal" class="modal-backdrop" onclick="this.classList.remove('open')"> <div class="modal" style="text-align:center;" onclick="event.stopPropagation()"> <h3>Picha ya Kibali</h3> <img id="img-modal-src" style="max-width:100%; border-radius:8px; margin-bottom:10px;" /> <button type="button" class="secondary" onclick="document.getElementById('img-modal').classList.remove('open')">Funga</button> </div> </div> <script> const SUPABASE_URL = "https://douuhqcxmuneomjjthbx.supabase.co"; const SUPABASE_ANON_KEY = "sb_publishable_Jk5BT7AJMOWbPRLRdxemRA_z6Yypekl"; const useCloud = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); const sb = useCloud ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null; let currentUser = null; let isSignUpMode = false; let permits = []; let orders = []; let customers = []; let activeOrderId = null; let pendingPermitImg = null; let pendingQuickScanImg = null; let qrScanner = null; let isScanning = false; const STATUS_LABELS = { scan: 'Havina Oda', active: 'Kime Scan', completed: 'Kimemalizika' }; const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); const todayISO = () => new Date().toISOString().split('T')[0]; const uid = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); function initDates() { const now = new Date(); const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'); const lastDay = new Date(y, now.getMonth() + 1, 0).getDate(); document.getElementById('p-date').value = todayISO(); document.getElementById('o-date').value = todayISO(); document.getElementById('rep-from').value = `${y}-${m}-01`; document.getElementById('rep-to').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`; } function compressImage(file, maxW = 800, quality = 0.65) { return new Promise((resolve) => { if (!file) return resolve(null); const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { const scale = Math.min(1, maxW / img.width); const c = document.createElement('canvas'); c.width = img.width * scale; c.height = img.height * scale; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/jpeg', quality)); }; img.src = ev.target.result; }; reader.readAsDataURL(file); }); } async function previewPermitFile(input, previewId, isQuick = false) { const file = input.files[0]; const preview = document.getElementById(previewId); if (!file) { if (isQuick) pendingQuickScanImg = null; else pendingPermitImg = null; preview.classList.add('hidden'); return; } const compressed = await compressImage(file); if (isQuick) pendingQuickScanImg = compressed; else pendingPermitImg = compressed; preview.src = compressed; preview.classList.remove('hidden'); } function openImageModal(src) { document.getElementById('img-modal-src').src = src; document.getElementById('img-modal').classList.add('open'); } function toggleAuthMode() { isSignUpMode = !isSignUpMode; document.getElementById('auth-submit-btn').textContent = isSignUpMode ? 'Jisajili (Sign Up)' : 'Ingia (Login)'; document.getElementById('auth-toggle-btn').textContent = isSignUpMode ? 'Tayari una akaunti? Ingia hapa' : 'Huna akaunti? Jisajili hapa'; } document.getElementById('auth-form').addEventListener('submit', async (e) => { e.preventDefault(); const email = document.getElementById('auth-email').value.trim(); const password = document.getElementById('auth-password').value; if (useCloud) { const { data, error } = isSignUpMode ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password }); if (error) return alert('Hitilafu: ' + error.message); if (isSignUpMode && !data.session) { return alert('Akaunti imeundwa! Angalia email yako kuthibitisha, au ingia sasa.'); } currentUser = data.user; startApp(); } else { localStorage.setItem('demo_user', JSON.stringify({ id: 'local_user', email })); currentUser = { id: 'local_user', email }; startApp(); } }); async function checkSession() { document.getElementById('mode-info').textContent = useCloud ? 'Imeunganishwa na Cloud (Supabase). Ingia kutazama kumbukumbu zako.' : 'Hali ya Majaribio: Data zitahifadhiwa kwenye simu hii pekee.'; if (useCloud) { const { data } = await sb.auth.getSession(); if (data.session) { currentUser = data.session.user; startApp(); } } else { const saved = localStorage.getItem('demo_user'); if (saved) { currentUser = JSON.parse(saved); startApp(); } } } async function logout() { await stopScanner(); if (useCloud) await sb.auth.signOut(); else localStorage.removeItem('demo_user'); currentUser = null; document.getElementById('app-section').classList.add('hidden'); document.getElementById('auth-section').classList.remove('hidden'); } async function startApp() { document.getElementById('auth-section').classList.add('hidden'); document.getElementById('app-section').classList.remove('hidden'); document.getElementById('user-display').textContent = currentUser.email; if (!useCloud) document.getElementById('demo-banner').classList.remove('hidden'); initDates(); await loadData(); } async function loadData() { if (useCloud) { const [pRes, oRes, cRes] = await Promise.all([ sb.from('mizigo_permits').select('*').order('created_at', { ascending: false }), sb.from('mizigo_orders').select('*').order('created_at', { ascending: false }), sb.from('mizigo_customers').select('*').order('name', { ascending: true }) ]); if (pRes.error) alert(pRes.error.message); if (oRes.error) alert(oRes.error.message); if (cRes.error) alert('Wateja: ' + cRes.error.message + ' — hakikisha umeendesha SQL mpya ya wateja.'); permits = pRes.data || []; orders = oRes.data || []; customers = cRes.data || []; } else { permits = JSON.parse(localStorage.getItem('app_permits') || '[]'); orders = JSON.parse(localStorage.getItem('app_orders') || '[]'); customers = JSON.parse(localStorage.getItem('app_customers') || '[]'); if (!customers.length) { const seen = new Set(); orders.forEach(o => { const key = String(o.customer_name || '').trim().toLowerCase(); if (key && !seen.has(key)) { seen.add(key); customers.push({ id: uid(), name: o.customer_name, phone: o.customer_phone || '' }); } }); } } renderAll(); } function saveLocal() { localStorage.setItem('app_permits', JSON.stringify(permits)); localStorage.setItem('app_orders', JSON.stringify(orders)); localStorage.setItem('app_customers', JSON.stringify(customers)); } function getPermitStats(permit) { const usedTons = orders .filter(o => o.permit_id === permit.id) .reduce((sum, o) => sum + Number(o.tons || 0), 0); const total = Number(permit.total_tons || 0); return { used: usedTons, remaining: Math.max(0, total - usedTons), total }; } async function startScanner() { if (typeof Html5Qrcode === 'undefined') { return alert('Kamera ya QR inahitaji intaneti mara ya kwanza. Unaweza kuandika namba ya kibali hapo chini.'); } const readerEl = document.getElementById('qr-reader'); readerEl.classList.remove('hidden'); document.getElementById('btn-start-scan').classList.add('hidden'); document.getElementById('btn-stop-scan').classList.remove('hidden'); try { qrScanner = new Html5Qrcode('qr-reader'); isScanning = true; await qrScanner.start( { facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 150 } }, (decodedText) => { stopScanner(); document.getElementById('scan-input').value = decodedText; lookupOrPrepareScan(decodedText); }, () => {} ); } catch (err) { isScanning = false; readerEl.classList.add('hidden'); document.getElementById('btn-start-scan').classList.remove('hidden'); document.getElementById('btn-stop-scan').classList.add('hidden'); alert('Kamera imeshindwa kufunguka (hakikisha umeruhusu kamera na uko kwenye HTTPS). Tumia kisanduku cha namba hapo chini.'); } } async function stopScanner() { if (qrScanner && isScanning) { try { await qrScanner.stop(); } catch (e) {} try { qrScanner.clear(); } catch (e) {} } isScanning = false; document.getElementById('qr-reader').classList.add('hidden'); document.getElementById('btn-start-scan').classList.remove('hidden'); document.getElementById('btn-stop-scan').classList.add('hidden'); } function handleManualScan() { const code = document.getElementById('scan-input').value.trim(); if (!code) return alert('Andika au scan namba ya kibali kwanza.'); lookupOrPrepareScan(code); } function lookupOrPrepareScan(code) { const area = document.getElementById('scan-result-area'); const norm = code.toLowerCase(); const found = permits.find(p => (p.permit_no && p.permit_no.toLowerCase() === norm) || (p.scan_code && p.scan_code.toLowerCase() === norm) ); if (found) { const st = getPermitStats(found); const status = found.status || 'scan'; area.innerHTML = ` <div class="card" style="border: 2px solid var(--info);"> <div class="item-header"> <div> <span class="badge badge-${status}">${STATUS_LABELS[status] || status}</span> <h3 style="margin: 6px 0 4px;">Kibali Kimepatikana: ${esc(found.permit_no)}</h3> <div class="meta">Jumla: <strong>${st.total} Tani</strong> | Zimebaki: <strong style="color:var(--primary)">${st.remaining.toFixed(2)} Tani</strong></div> ${found.scan_image ? `<img src="${found.scan_image}" class="scan-thumb" onclick="openImageModal('${found.scan_image}')" />` : ''} </div> </div> <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"> <button type="button" class="success sm" onclick="goToOrderForPermit('${found.id}')">➕ Toa Oda Kwa Kibali Hiki</button> ${status !== 'scan' ? `<button type="button" class="info sm" onclick="changePermitStatus('${found.id}', 'scan')">Badilisha kuwa Havina Oda</button>` : ''} ${status !== 'completed' ? `<button type="button" class="secondary sm" onclick="changePermitStatus('${found.id}', 'completed')">Weka Kimemalizika</button>` : ''} </div> </div> `; } else { pendingQuickScanImg = null; area.innerHTML = ` <div class="card" style="border: 2px solid var(--primary);"> <h3 style="margin-bottom:4px;">Kibali Kipya — Havina Oda</h3> <p class="meta">Kibali "<strong>${esc(code)}</strong>" hakipo bado. Kihifadhi sasa kwenye <strong>Hali ya Havina Oda</strong>:</p> <form onsubmit="saveQuickScanPermit(event)"> <div class="grid"> <div> <label>Namba ya Kibali *</label> <input type="text" id="qs-no" required value="${esc(code)}" /> </div> <div> <label>Idadi *</label> <input type="number" id="qs-qty" required min="1" step="any" value="1" /> </div> <div> <label>Jumla ya Tani *</label> <input type="number" id="qs-tons" required min="0.01" step="any" placeholder="Mfano: 30" /> </div> <div> <label>Picha ya Kibali (Hiari)</label> <input type="file" accept="image/*" capture="environment" onchange="previewPermitFile(this, 'qs-img-preview', true)" /> <img id="qs-img-preview" class="scan-thumb hidden" /> </div> </div> <div style="margin-top:8px;"> <label>Maelezo (Hiari)</label> <input type="text" id="qs-notes" placeholder="Mfano: Kinasubiri mteja" /> </div> <div style="display:flex; gap:8px; margin-top:12px;"> <button type="submit">Hifadhi Kibali</button> <button type="button" class="secondary" onclick="document.getElementById('scan-result-area').innerHTML=''">Funga</button> </div> </form> </div> `; } } async function saveQuickScanPermit(e) { e.preventDefault(); const no = document.getElementById('qs-no').value.trim(); const row = { permit_no: no, scan_code: document.getElementById('scan-input').value.trim() || no, status: 'scan', quantity: Number(document.getElementById('qs-qty').value), total_tons: Number(document.getElementById('qs-tons').value), date: todayISO(), notes: document.getElementById('qs-notes').value.trim(), scan_image: pendingQuickScanImg }; await insertPermitRow(row); pendingQuickScanImg = null; document.getElementById('scan-input').value = ''; document.getElementById('scan-result-area').innerHTML = ` <div class="card" style="background:#dcfce7; color:#15803d;"> ✅ Kibali <strong>${esc(no)}</strong> kimehifadhiwa. Hali yake: <strong>Havina Oda</strong>! </div> `; } async function insertPermitRow(row) { if (useCloud) { const { data, error } = await sb.from('mizigo_permits').insert([row]).select().single(); if (error) return alert('Hitilafu: ' + error.message); permits.unshift(data); } else { permits.unshift({ id: uid(), ...row, created_at: new Date().toISOString() }); saveLocal(); } renderAll(); } async function changePermitStatus(id, newStatus) { if (useCloud) { const { error } = await sb.from('mizigo_permits').update({ status: newStatus }).eq('id', id); if (error) return alert(error.message); } const p = permits.find(x => x.id === id); if (p) p.status = newStatus; if (!useCloud) saveLocal(); renderAll(); if (document.getElementById('scan-result-area').innerHTML && p) { lookupOrPrepareScan(p.permit_no); } } function goToOrderForPermit(permitId) { const orderBtn = document.querySelectorAll('.nav-btn')[2]; switchTab('orders', orderBtn); document.getElementById('o-permit').value = permitId; document.getElementById('o-customer').focus(); } document.getElementById('permit-form').addEventListener('submit', async (e) => { e.preventDefault(); const row = { permit_no: document.getElementById('p-no').value.trim(), scan_code: document.getElementById('p-scan-code').value.trim() || document.getElementById('p-no').value.trim(), status: document.getElementById('p-status').value, quantity: Number(document.getElementById('p-qty').value), total_tons: Number(document.getElementById('p-tons').value), date: document.getElementById('p-date').value, notes: document.getElementById('p-notes').value.trim(), scan_image: pendingPermitImg }; await insertPermitRow(row); e.target.reset(); pendingPermitImg = null; document.getElementById('p-img-preview').classList.add('hidden'); document.getElementById('p-qty').value = 1; document.getElementById('p-date').value = todayISO(); }); async function deletePermit(id) { if (!confirm('Una uhakika unataka kufuta kibali hiki?')) return; if (useCloud) { const { error } = await sb.from('mizigo_permits').delete().eq('id', id); if (error) return alert(error.message); } permits = permits.filter(p => p.id !== id); if (!useCloud) saveLocal(); renderAll(); } function normalizeCustomerName(name) { return String(name || '').trim().toLocaleLowerCase(); } function renderCustomerOptions() { const datalist = document.getElementById('customer-options'); if (!datalist) return; datalist.innerHTML = customers.map(c => `<option value="${esc(c.name)}"></option>`).join(''); } async function getOrCreateCustomer(name, phone) { const cleanName = String(name || '').trim(); const cleanPhone = String(phone || '').trim(); let found = customers.find(c => normalizeCustomerName(c.name) === normalizeCustomerName(cleanName)); if (found) { if (cleanPhone && !found.phone) { if (useCloud) { const { data, error } = await sb.from('mizigo_customers').update({ phone: cleanPhone }).eq('id', found.id).select().single(); if (error) throw error; found = data; } else found.phone = cleanPhone; customers = customers.map(c => c.id === found.id ? found : c); } return found; } const row = { name: cleanName, phone: cleanPhone }; if (useCloud) { const { data, error } = await sb.from('mizigo_customers').insert([row]).select().single(); if (error) throw error; customers.push(data); return data; } const created = { id: uid(), ...row, created_at: new Date().toISOString() }; customers.push(created); return created; } document.getElementById('o-customer').addEventListener('input', () => { const name = document.getElementById('o-customer').value.trim(); const found = customers.find(c => normalizeCustomerName(c.name) === normalizeCustomerName(name)); if (found && found.phone) document.getElementById('o-phone').value = found.phone; }); function renderCustomers() { renderCustomerOptions(); const box = document.getElementById('customers-list'); if (!box) return; if (!customers.length) { box.innerHTML = '<p class="meta">Bado hakuna wateja waliosajiliwa.</p>'; return; } box.innerHTML = [...customers].sort((a,b) => String(a.name).localeCompare(String(b.name))).map(c => { const customerOrders = orders.filter(o => o.customer_id === c.id || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(c.name))); const totalTons = customerOrders.reduce((sum,o) => sum + Number(o.tons || 0), 0); return `<div class="item-card"><div class="item-header"><div><strong>${esc(c.name)}</strong><div class="meta">Simu: ${esc(c.phone || '-')} | Oda: ${customerOrders.length} | Jumla: ${totalTons.toFixed(2)} Tani</div></div><button class="info sm" type="button" onclick="showCustomerHistory('${c.id}')">Ona oda zake</button></div></div>`; }).join(''); } function showCustomerHistory(customerId) { const customer = customers.find(c => c.id === customerId); if (!customer) return; const history = orders.filter(o => o.customer_id === customerId || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name))); document.getElementById('customer-history-title').textContent = `Oda za ${customer.name}`; document.getElementById('customer-history-list').innerHTML = history.length ? history.map(o => { const permit = permits.find(p => p.id === o.permit_id); return `<div class="item-card"><strong>${esc(o.order_date)}</strong> — ${Number(o.tons || 0)} Tani<div class="meta">Kibali: ${esc(permit ? permit.permit_no : 'N/A')} | Idadi: ${esc(o.quantity)} | Eneo: ${esc(o.destination || '-')} | Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</div></div>`; }).join('') : '<p class="meta">Mteja huyu bado hana oda.</p>'; document.getElementById('customer-history-card').classList.remove('hidden'); document.getElementById('customer-history-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } function closeCustomerHistory() { document.getElementById('customer-history-card').classList.add('hidden'); } document.getElementById('order-form').addEventListener('submit', async (e) => { e.preventDefault(); const permitId = document.getElementById('o-permit').value; const tons = Number(document.getElementById('o-tons').value); const permit = permits.find(p => p.id === permitId); if (!permit) return alert('Tafadhali chagua kibali kwanza (au tengeneza kibali kipya).'); const stats = getPermitStats(permit); if (tons > stats.remaining) { if (!confirm(`Tahadhari: Tani unazoingiza (${tons}) zinazidi salio la kibali (${stats.remaining.toFixed(2)} Tani). Unataka kuendelea?`)) { return; } } let customer; try { customer = await getOrCreateCustomer( document.getElementById('o-customer').value, document.getElementById('o-phone').value ); } catch (error) { return alert('Imeshindikana kuhifadhi mteja: ' + error.message); } const row = { customer_id: customer.id, permit_id: permitId, customer_name: customer.name, customer_phone: customer.phone || document.getElementById('o-phone').value.trim(), destination: document.getElementById('o-dest').value.trim(), quantity: Number(document.getElementById('o-qty').value || 1), tons: tons, order_date: document.getElementById('o-date').value, status: 'pending', signature_data: null, delivered_at: null }; if (useCloud) { const { data, error } = await sb.from('mizigo_orders').insert([row]).select().single(); if (error) return alert('Hitilafu: ' + error.message); orders.unshift(data); } else { orders.unshift({ id: uid(), ...row, created_at: new Date().toISOString() }); } const newRemaining = stats.remaining - tons; const nextStatus = newRemaining <= 0 ? 'completed' : 'active'; if (permit.status !== nextStatus) { permit.status = nextStatus; if (useCloud) await sb.from('mizigo_permits').update({ status: nextStatus }).eq('id', permit.id); } if (!useCloud) saveLocal(); e.target.reset(); document.getElementById('o-qty').value = 1; document.getElementById('o-date').value = todayISO(); renderAll(); }); async function deleteOrder(id) { if (!confirm('Futa oda hii?')) return; if (useCloud) { const { error } = await sb.from('mizigo_orders').delete().eq('id', id); if (error) return alert(error.message); } orders = orders.filter(o => o.id !== id); if (!useCloud) saveLocal(); renderAll(); } function renderAll() { renderScanWaitingList(); renderPermits(); renderPermitSelect(); renderOrders(); renderCustomers(); renderReport(); } function renderScanWaitingList() { const container = document.getElementById('scan-waiting-list'); const waiting = permits.filter(p => (p.status || 'scan') === 'scan'); if (!waiting.length) { container.innerHTML = '<p class="meta">Hakuna vibali vyenye hali ya Havina Oda kwa sasa.</p>'; return; } container.innerHTML = waiting.map(p => { const st = getPermitStats(p); return ` <div class="item-card"> <div class="item-header"> <div> <strong>${esc(p.permit_no)}</strong> <span class="badge badge-scan">Havina Oda</span> <div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | <strong>${st.remaining.toFixed(2)} Tani</strong></div> ${p.notes ? `<div class="meta">${esc(p.notes)}</div>` : ''} ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''} </div> <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button> </div> </div> `; }).join(''); } function renderPermits() { const filter = document.getElementById('permit-filter').value; const list = permits.filter(p => filter === 'all' || (p.status || 'scan') === filter); const container = document.getElementById('permits-list'); if (!list.length) { container.innerHTML = '<p class="meta">Hakuna vibali katika orodha hii.</p>'; return; } container.innerHTML = list.map(p => { const st = getPermitStats(p); const status = p.status || 'scan'; const pct = st.total > 0 ? Math.min(100, (st.used / st.total) * 100) : 0; return ` <div class="item-card"> <div class="item-header"> <div> <strong>${esc(p.permit_no)}</strong> <span class="badge badge-${status}">${STATUS_LABELS[status] || status}</span> <div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | Jumla: <strong>${st.total} Tani</strong></div> <div class="meta">Zimetumika: ${st.used.toFixed(2)} Tani | <strong style="color:var(--primary)">Zimebaki: ${st.remaining.toFixed(2)} Tani</strong></div> ${p.notes ? `<div class="meta">Maelezo: ${esc(p.notes)}</div>` : ''} ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''} </div> <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;"> <select onchange="changePermitStatus('${p.id}', this.value)" style="width:auto; padding:4px; font-size:0.8rem;"> <option value="scan" ${status === 'scan' ? 'selected' : ''}>Havina Oda</option> <option value="active" ${status === 'active' ? 'selected' : ''}>Kime Scan</option> <option value="completed" ${status === 'completed' ? 'selected' : ''}>Kimemalizika</option> </select> <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button> <button class="danger" onclick="deletePermit('${p.id}')">Futa</button> </div> </div> <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div> </div> `; }).join(''); } function renderPermitSelect() { const sel = document.getElementById('o-permit'); if (!permits.length) { sel.innerHTML = '<option value="">-- Tengeneza au Scan Kibali Kwanza --</option>'; return; } const sorted = [...permits].sort((a, b) => { const rank = { scan: 0, active: 1, completed: 2 }; return (rank[a.status || 'scan'] ?? 1) - (rank[b.status || 'scan'] ?? 1); }); sel.innerHTML = sorted.map(p => { const st = getPermitStats(p); const tag = (p.status || 'scan') === 'scan' ? '[Havina Oda]' : (p.status === 'completed' ? '[Imeisha]' : '[Kime Scan]'); return `<option value="${p.id}">${esc(p.permit_no)} ${tag} - Baki: ${st.remaining.toFixed(2)} Tani</option>`; }).join(''); } function renderOrders() { const filter = document.getElementById('order-filter').value; const list = orders.filter(o => filter === 'all' || o.status === filter); const container = document.getElementById('orders-list'); if (!list.length) { container.innerHTML = '<p class="meta">Hakuna oda katika orodha hii.</p>'; return; } container.innerHTML = list.map(o => { const p = permits.find(x => x.id === o.permit_id); const isDelivered = o.status === 'delivered'; return ` <div class="item-card"> <div class="item-header"> <div> <strong>${esc(o.customer_name)}</strong> <span class="badge ${isDelivered ? 'badge-delivered' : 'badge-pending'}"> ${isDelivered ? 'Imefikishwa' : 'Inasubiri'} </span> <div class="meta">Tarehe: ${esc(o.order_date)} | Simu: ${esc(o.customer_phone || '-')}</div> <div class="meta">Kibali: <strong>${esc(p ? p.permit_no : 'N/A')}</strong> | Idadi: ${o.quantity} | <strong>${o.tons} Tani</strong></div> ${o.destination ? `<div class="meta">Eneo: ${esc(o.destination)}</div>` : ''} ${isDelivered && o.signature_data ? `<div><img src="${o.signature_data}" class="sig-thumb" alt="Sahihi" /></div>` : ''} </div> <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;"> ${!isDelivered ? `<button class="success sm" onclick="openSigModal('${o.id}')">✍️ Weka Sahihi</button>` : ''} <button class="danger" onclick="deleteOrder('${o.id}')">Futa</button> </div> </div> </div> `; }).join(''); } const canvas = document.getElementById('sig-canvas'); const ctx = canvas.getContext('2d'); let drawing = false; let hasSigned = false; function getPos(e) { const rect = canvas.getBoundingClientRect(); const clientX = e.touches ? e.touches[0].clientX : e.clientX; const clientY = e.touches ? e.touches[0].clientY : e.clientY; return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) }; } function startDraw(e) { e.preventDefault(); drawing = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); } function moveDraw(e) { if (!drawing) return; e.preventDefault(); hasSigned = true; const pos = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineTo(pos.x, pos.y); ctx.stroke(); } function endDraw() { drawing = false; } canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', moveDraw); window.addEventListener('mouseup', endDraw); canvas.addEventListener('touchstart', startDraw, { passive: false }); canvas.addEventListener('touchmove', moveDraw, { passive: false }); canvas.addEventListener('touchend', endDraw); function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSigned = false; } function openSigModal(orderId) { activeOrderId = orderId; const o = orders.find(x => x.id === orderId); document.getElementById('sig-order-info').textContent = `Mteja: ${o.customer_name} | Mzigo: ${o.tons} Tani`; clearCanvas(); document.getElementById('sig-modal').classList.add('open'); } function closeSigModal() { document.getElementById('sig-modal').classList.remove('open'); activeOrderId = null; } async function saveSignature() { if (!hasSigned) return alert('Tafadhali mteja aweke sahihi kwanza.'); const sigData = canvas.toDataURL('image/png'); const now = new Date().toISOString(); if (useCloud) { const { error } = await sb.from('mizigo_orders') .update({ status: 'delivered', signature_data: sigData, delivered_at: now }) .eq('id', activeOrderId); if (error) return alert('Hitilafu: ' + error.message); } const idx = orders.findIndex(o => o.id === activeOrderId); if (idx > -1) { orders[idx].status = 'delivered'; orders[idx].signature_data = sigData; orders[idx].delivered_at = now; } if (!useCloud) saveLocal(); closeSigModal(); renderAll(); } function getFilteredReportOrders() { const from = document.getElementById('rep-from').value; const to = document.getElementById('rep-to').value; return orders.filter(o => (!from || o.order_date >= from) && (!to || o.order_date <= to)); } function renderReport() { const from = document.getElementById('rep-from').value; const to = document.getElementById('rep-to').value; const list = getFilteredReportOrders(); document.getElementById('rep-period-text').textContent = `Kipindi: ${from || 'Mwanzo'} mpaka ${to || 'Leo'}`; const totalTons = list.reduce((s, o) => s + Number(o.tons || 0), 0); const deliveredCount = list.filter(o => o.status === 'delivered').length; const scanWaiting = permits.filter(p => (p.status || 'scan') === 'scan').length; document.getElementById('rep-summary').innerHTML = ` <div class="item-card"><strong>Jumla ya Oda:</strong> ${list.length}</div> <div class="item-card"><strong>Zimefikishwa (Sahihi):</strong> ${deliveredCount}</div> <div class="item-card"><strong>Jumla ya Tani:</strong> ${totalTons.toFixed(2)} Tani</div> <div class="item-card"><strong>Vibali Havina Oda:</strong> ${scanWaiting}</div> `; const tbody = document.getElementById('rep-tbody'); if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Hakuna taarifa katika tarehe hizi.</td></tr>'; return; } tbody.innerHTML = list.map(o => { const p = permits.find(x => x.id === o.permit_id); return ` <tr> <td>${esc(o.order_date)}</td> <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></td> <td>${esc(p ? p.permit_no : 'N/A')}</td> <td>${o.quantity}</td> <td><strong>${o.tons}</strong></td> <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td> <td>${o.signature_data ? `<img src="${o.signature_data}" style="max-height:35px;" />` : '-'}</td> </tr> `; }).join(''); } function downloadCSV() { const list = getFilteredReportOrders(); if (!list.length) return alert('Hakuna data ya kupakua katika tarehe hizi.'); const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`; const headers = ['Tarehe', 'Mteja', 'Simu', 'Eneo', 'Kibali', 'Idadi', 'Tani', 'Hali', 'Tarehe ya Kupokelewa']; const rows = list.map(o => { const p = permits.find(x => x.id === o.permit_id); return [ o.order_date, o.customer_name, o.customer_phone, o.destination, p ? p.permit_no : 'N/A', o.quantity, o.tons, o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri', o.delivered_at ? o.delivered_at.split('T')[0] : '' ].map(csvCell).join(','); }); const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n'); const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Ripoti_${document.getElementById('rep-from').value}_hadi_${document.getElementById('rep-to').value}.csv`; a.click(); URL.revokeObjectURL(url); } function switchTab(tab, btn) { if (tab !== 'scan') stopScanner(); document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden')); document.getElementById('tab-' + tab).classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); if (tab === 'reports') renderReport(); } if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('sw.js').catch(() => {}); } checkSession(); </script> </body> </html>
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Meneja wa Vibali, Scan, Oda & Usafirishaji</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    header {
+      background: var(--primary); color: white; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .user-info { font-size: 0.8rem; opacity: 0.9; }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 16px;
+      margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    h2, h3 { margin-top: 0; color: var(--primary-dark); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; background: #fff;
+    }
+    button {
+      background: var(--primary); color: white; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #475569; }
+    button.info { background: var(--info); }
+    button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
+    button.success { background: var(--success); }
+    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    button.sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700;
+    }
+    .badge-scan { background: #dbeafe; color: #1d4ed8; }
+    .badge-active { background: #fef3c7; color: #b45309; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fef3c7; color: var(--warning); }
+    .badge-delivered { background: #dcfce7; color: var(--success); }
+
+    .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: white;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 0; z-index: 50;
+    }
+    .nav-btn {
+      background: none; color: var(--muted); border: none; padding: 6px 8px;
+      font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--primary); font-weight: 700; background: none; }
+
+    .item-card {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;
+      margin-bottom: 10px; background: #fafafa;
+    }
+    .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin: 4px 0; }
+    .sig-thumb, .scan-thumb {
+      max-width: 130px; max-height: 65px; border: 1px solid #cbd5e1;
+      background: #fff; border-radius: 6px; margin-top: 6px; cursor: pointer; object-fit: cover;
+    }
+
+    #qr-reader { width: 100%; max-width: 400px; margin: 12px auto; border-radius: 10px; overflow: hidden; }
+    .scan-box { display: flex; gap: 8px; margin-top: 8px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: white; border-radius: 12px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    canvas#sig-canvas {
+      border: 2px dashed var(--primary); border-radius: 8px; background: #fff;
+      width: 100%; height: 180px; touch-action: none; cursor: crosshair;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #f8fafc; }
+
+    .banner-demo {
+      background: #fef9c3; color: #854d0e; padding: 8px 12px;
+      font-size: 0.82rem; text-align: center; border-bottom: 1px solid #fde047;
+    }
+    .hidden { display: none !important; }
+
+    @media print {
+      header, .bottom-nav, .no-print, .banner-demo { display: none !important; }
+      body { background: white; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-section" class="container" style="max-width: 420px; margin-top: 40px;">
+    <div class="card">
+      <h2 style="text-align: center;">Meneja wa Mizigo & Vibali</h2>
+      <p id="mode-info" style="font-size: 0.85rem; color: var(--muted); text-align: center;"></p>
+      <form id="auth-form">
+        <div style="margin-bottom: 12px;">
+          <label>Barua Pepe (Email)</label>
+          <input type="email" id="auth-email" required placeholder="mfano@biashara.co.tz" />
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label>Neno la Siri (Password)</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Angalau herufi 6" />
+        </div>
+        <button type="submit" style="width: 100%;" id="auth-submit-btn">Ingia (Login)</button>
+      </form>
+      <div style="text-align: center; margin-top: 12px;">
+        <button type="button" class="outline" style="width: 100%;" onclick="toggleAuthMode()" id="auth-toggle-btn">
+          Huna akaunti? Jisajili hapa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-section" class="hidden">
+    <div id="demo-banner" class="banner-demo hidden">
+      Hali ya Majaribio (Simu hii pekee). Weka funguo za Supabase kwenye code ili kuhifadhi Cloud.
+    </div>
+
+    <header>
+      <div>
+        <h1>Meneja Mizigo</h1>
+        <div class="user-info" id="user-display"></div>
+      </div>
+      <button class="danger" onclick="logout()">Toka</button>
+    </header>
+
+    <div class="container">
+      <div id="tab-scan" class="tab-content">
+        <div class="card">
+          <h3>📷 Scan Kibali (Kabla au Wakati wa Oda)</h3>
+          <p class="meta">Scan Barcode/QR ya kibali kwa kamera au andika namba yake ili kukitafuta haraka.</p>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <button type="button" class="info" id="btn-start-scan" onclick="startScanner()">📷 Washa Kamera Ku-Scan</button>
+            <button type="button" class="danger hidden" id="btn-stop-scan" onclick="stopScanner()">✖ Funga Kamera</button>
+          </div>
+
+          <div id="qr-reader" class="hidden"></div>
+
+          <label>Au Ingiza / Scan Namba ya Kibali:</label>
+          <div class="scan-box">
+            <input type="text" id="scan-input" placeholder="Mfano: KBL-001 au Barcode" />
+            <button type="button" onclick="handleManualScan()">Tafuta / Scan</button>
+          </div>
+        </div>
+
+        <div id="scan-result-area"></div>
+
+        <div class="card">
+          <h3>Vibali Visivyo na Oda</h3>
+          <div id="scan-waiting-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-permits" class="tab-content hidden">
+        <div class="card">
+          <h3>Ongeza Kibali Kipya</h3>
+          <form id="permit-form">
+            <div class="grid">
+              <div>
+                <label>Namba / Jina la Kibali *</label>
+                <input type="text" id="p-no" required placeholder="Mfano: KBL-001" />
+              </div>
+              <div>
+                <label>Barcode / Scan Code (Hiari)</label>
+                <input type="text" id="p-scan-code" placeholder="Kama ina barcode tofauti" />
+              </div>
+              <div>
+                <label>Hali ya Kibali *</label>
+                <select id="p-status">
+                  <option value="scan">Havina Oda</option>
+                  <option value="active">Kime Scan</option>
+                  <option value="completed">Kimemalizika</option>
+                </select>
+              </div>
+              <div>
+                <label>Idadi (Safari / Vipande) *</label>
+                <input type="number" id="p-qty" required min="1" step="any" value="1" />
+              </div>
+              <div>
+                <label>Jumla ya Tani *</label>
+                <input type="number" id="p-tons" required min="0.01" step="any" placeholder="Mfano: 30" />
+              </div>
+              <div>
+                <label>Tarehe ya Kibali *</label>
+                <input type="date" id="p-date" required />
+              </div>
+            </div>
+            <div class="grid" style="margin-top: 10px;">
+              <div>
+                <label>Picha / Scan ya Karatasi ya Kibali (Hiari)</label>
+                <input type="file" id="p-scan-file" accept="image/*" capture="environment" onchange="previewPermitFile(this, 'p-img-preview')" />
+                <img id="p-img-preview" class="scan-thumb hidden" alt="Picha ya Kibali" />
+              </div>
+              <div>
+                <label>Maelezo (Hiari)</label>
+                <input type="text" id="p-notes" placeholder="Mfano: Mzigo wa Dar - Mwanza" />
+              </div>
+            </div>
+            <button type="submit" style="margin-top: 12px;">Hifadhi Kibali</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Orodha ya Vibali & Salio</h3>
+            <select id="permit-filter" onchange="renderPermits()" style="width: auto; padding: 6px;">
+              <option value="all">Vibali Vyote</option>
+              <option value="scan">Havina Oda</option>
+              <option value="active">Vime Scan</option>
+              <option value="completed">Vilivyokamilika</option>
+            </select>
+          </div>
+          <div id="permits-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-orders" class="tab-content hidden">
+        <div class="card">
+          <h3>Ingiza Oda Mpya ya Mteja</h3>
+          <form id="order-form">
+            <div class="grid">
+              <div>
+                <label>Chagua Kibali *</label>
+                <select id="o-permit" required></select>
+              </div>
+              <div>
+                <label>Jina la Mteja *</label>
+                <input type="text" id="o-customer" required list="customer-options" placeholder="Chagua jina lililopo au andika mteja mpya" autocomplete="off" />
+                <datalist id="customer-options"></datalist>
+              </div>
+              <div>
+                <label>Simu ya Mteja</label>
+                <input type="tel" id="o-phone" placeholder="07..." />
+              </div>
+              <div>
+                <label>Eneo la Kupeleka Mzigo</label>
+                <input type="text" id="o-dest" placeholder="Mtaa / Mji" />
+              </div>
+              <div>
+                <label>Idadi</label>
+                <input type="number" id="o-qty" min="1" step="any" value="1" />
+              </div>
+              <div>
+                <label>Kiasi cha Tani *</label>
+                <input type="number" id="o-tons" required min="0.01" step="any" placeholder="Mfano: 5" />
+              </div>
+              <div>
+                <label>Tarehe ya Oda *</label>
+                <input type="date" id="o-date" required />
+              </div>
+            </div>
+            <button type="submit" style="margin-top: 12px;">Hifadhi Oda</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Oda & Usafirishaji</h3>
+            <select id="order-filter" onchange="renderOrders()" style="width: auto; padding: 6px;">
+              <option value="all">Oda Zote</option>
+              <option value="pending">Zinazosubiri Kupelekwa</option>
+              <option value="delivered">Zilizofikishwa (Zina Sahihi)</option>
+            </select>
+          </div>
+          <div id="orders-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Wateja na Historia ya Oda</h3>
+          <p class="meta">Kila mteja atasajiliwa mara moja. Chagua jina lake kwenye oda mpya; oda zake zote zitaunganishwa hapa.</p>
+          <div id="customers-list"></div>
+        </div>
+        <div class="card hidden" id="customer-history-card">
+          <div class="item-header"><h3 id="customer-history-title">Historia ya Mteja</h3><button class="secondary sm" type="button" onclick="closeCustomerHistory()">Funga</button></div>
+          <div id="customer-history-list"></div>
+        </div>
+      </div>
+
+      <div id="tab-reports" class="tab-content hidden">
+        <div class="card no-print">
+          <h3>Chagua Muda wa Ripoti</h3>
+          <div class="grid">
+            <div>
+              <label>Kuanzia Tarehe</label>
+              <input type="date" id="rep-from" />
+            </div>
+            <div>
+              <label>Mpaka Tarehe</label>
+              <input type="date" id="rep-to" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            <button type="button" onclick="renderReport()">Onyesha Ripoti</button>
+            <button type="button" class="success" onclick="downloadCSV()">Pakua Excel (CSV)</button>
+            <button type="button" class="secondary" onclick="window.print()">Chapisha / Hifadhi PDF</button>
+          </div>
+        </div>
+
+        <div class="card" id="report-area">
+          <h3>Ripoti ya Oda na Usafirishaji</h3>
+          <p id="rep-period-text" class="meta"></p>
+          <div id="rep-summary" class="grid" style="margin-bottom: 12px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarehe</th>
+                  <th>Mteja</th>
+                  <th>Kibali</th>
+                  <th>Idadi</th>
+                  <th>Tani</th>
+                  <th>Hali</th>
+                  <th>Sahihi ya Mteja</th>
+                </tr>
+              </thead>
+              <tbody id="rep-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('scan', this)">📷 Scan</button>
+      <button class="nav-btn" onclick="switchTab('permits', this)">📋 Vibali</button>
+      <button class="nav-btn" onclick="switchTab('orders', this)">🚚 Oda & Sahihi</button>
+      <button class="nav-btn" onclick="switchTab('reports', this)">📊 Ripoti</button>
+    </nav>
+  </div>
+
+  <div id="sig-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Thibitisha Kupokea Mzigo</h3>
+      <p id="sig-order-info" class="meta"></p>
+      <label>Mteja aweke sahihi hapa chini:</label>
+      <canvas id="sig-canvas" width="360" height="180"></canvas>
+      <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 12px;">
+        <button type="button" class="outline" onclick="clearCanvas()">Futa</button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="secondary" onclick="closeSigModal()">Ghairi</button>
+          <button type="button" class="success" onclick="saveSignature()">Hifadhi Sahihi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="img-modal" class="modal-backdrop" onclick="this.classList.remove('open')">
+    <div class="modal" style="text-align:center;" onclick="event.stopPropagation()">
+      <h3>Picha ya Kibali</h3>
+      <img id="img-modal-src" style="max-width:100%; border-radius:8px; margin-bottom:10px;" />
+      <button type="button" class="secondary" onclick="document.getElementById('img-modal').classList.remove('open')">Funga</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://douuhqcxmuneomjjthbx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Jk5BT7AJMOWbPRLRdxemRA_z6Yypekl";
+
+    const useCloud = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    const sb = useCloud ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let currentUser = null;
+    let isSignUpMode = false;
+    let permits = [];
+    let orders = [];
+    let customers = [];
+    let activeOrderId = null;
+    let pendingPermitImg = null;
+    let pendingQuickScanImg = null;
+    let qrScanner = null;
+    let isScanning = false;
+
+    const STATUS_LABELS = {
+      scan: 'Havina Oda',
+      active: 'Kime Scan',
+      completed: 'Kimemalizika'
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const todayISO = () => new Date().toISOString().split('T')[0];
+    const uid = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+    function initDates() {
+      const now = new Date();
+      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+      document.getElementById('p-date').value = todayISO();
+      document.getElementById('o-date').value = todayISO();
+      document.getElementById('rep-from').value = `${y}-${m}-01`;
+      document.getElementById('rep-to').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+    }
+
+    function compressImage(file, maxW = 800, quality = 0.65) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = img.width * scale;
+            c.height = img.height * scale;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewPermitFile(input, previewId, isQuick = false) {
+      const file = input.files[0];
+      const preview = document.getElementById(previewId);
+      if (!file) {
+        if (isQuick) pendingQuickScanImg = null; else pendingPermitImg = null;
+        preview.classList.add('hidden');
+        return;
+      }
+      const compressed = await compressImage(file);
+      if (isQuick) pendingQuickScanImg = compressed; else pendingPermitImg = compressed;
+      preview.src = compressed;
+      preview.classList.remove('hidden');
+    }
+
+    function openImageModal(src) {
+      document.getElementById('img-modal-src').src = src;
+      document.getElementById('img-modal').classList.add('open');
+    }
+
+    function toggleAuthMode() {
+      isSignUpMode = !isSignUpMode;
+      document.getElementById('auth-submit-btn').textContent = isSignUpMode ? 'Jisajili (Sign Up)' : 'Ingia (Login)';
+      document.getElementById('auth-toggle-btn').textContent = isSignUpMode ? 'Tayari una akaunti? Ingia hapa' : 'Huna akaunti? Jisajili hapa';
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      if (useCloud) {
+        const { data, error } = isSignUpMode
+          ? await sb.auth.signUp({ email, password })
+          : await sb.auth.signInWithPassword({ email, password });
+        if (error) return alert('Hitilafu: ' + error.message);
+        if (isSignUpMode && !data.session) {
+          return alert('Akaunti imeundwa! Angalia email yako kuthibitisha, au ingia sasa.');
+        }
+        currentUser = data.user;
+        startApp();
+      } else {
+        localStorage.setItem('demo_user', JSON.stringify({ id: 'local_user', email }));
+        currentUser = { id: 'local_user', email };
+        startApp();
+      }
+    });
+
+    async function checkSession() {
+      document.getElementById('mode-info').textContent = useCloud
+        ? 'Imeunganishwa na Cloud (Supabase). Ingia kutazama kumbukumbu zako.'
+        : 'Hali ya Majaribio: Data zitahifadhiwa kwenye simu hii pekee.';
+
+      if (useCloud) {
+        const { data } = await sb.auth.getSession();
+        if (data.session) {
+          currentUser = data.session.user;
+          startApp();
+        }
+      } else {
+        const saved = localStorage.getItem('demo_user');
+        if (saved) {
+          currentUser = JSON.parse(saved);
+          startApp();
+        }
+      }
+    }
+
+    async function logout() {
+      await stopScanner();
+      if (useCloud) await sb.auth.signOut();
+      else localStorage.removeItem('demo_user');
+      currentUser = null;
+      document.getElementById('app-section').classList.add('hidden');
+      document.getElementById('auth-section').classList.remove('hidden');
+    }
+
+    async function startApp() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('app-section').classList.remove('hidden');
+      document.getElementById('user-display').textContent = currentUser.email;
+      if (!useCloud) document.getElementById('demo-banner').classList.remove('hidden');
+      initDates();
+      await loadData();
+    }
+
+    async function loadData() {
+      if (useCloud) {
+        const [pRes, oRes, cRes] = await Promise.all([
+          sb.from('mizigo_permits').select('*').order('created_at', { ascending: false }),
+          sb.from('mizigo_orders').select('*').order('created_at', { ascending: false }),
+          sb.from('mizigo_customers').select('*').order('name', { ascending: true })
+        ]);
+        if (pRes.error) alert(pRes.error.message);
+        if (oRes.error) alert(oRes.error.message);
+        if (cRes.error) alert('Wateja: ' + cRes.error.message + ' — hakikisha umeendesha SQL mpya ya wateja.');
+        permits = pRes.data || [];
+        orders = oRes.data || [];
+        customers = cRes.data || [];
+      } else {
+        permits = JSON.parse(localStorage.getItem('app_permits') || '[]');
+        orders = JSON.parse(localStorage.getItem('app_orders') || '[]');
+        customers = JSON.parse(localStorage.getItem('app_customers') || '[]');
+        if (!customers.length) {
+          const seen = new Set();
+          orders.forEach(o => {
+            const key = String(o.customer_name || '').trim().toLowerCase();
+            if (key && !seen.has(key)) { seen.add(key); customers.push({ id: uid(), name: o.customer_name, phone: o.customer_phone || '' }); }
+          });
+        }
+      }
+      renderAll();
+    }
+
+    function saveLocal() {
+      localStorage.setItem('app_permits', JSON.stringify(permits));
+      localStorage.setItem('app_orders', JSON.stringify(orders));
+      localStorage.setItem('app_customers', JSON.stringify(customers));
+    }
+
+    function getPermitStats(permit) {
+      const usedTons = orders
+        .filter(o => o.permit_id === permit.id)
+        .reduce((sum, o) => sum + Number(o.tons || 0), 0);
+      const total = Number(permit.total_tons || 0);
+      return { used: usedTons, remaining: Math.max(0, total - usedTons), total };
+    }
+
+    async function startScanner() {
+      if (typeof Html5Qrcode === 'undefined') {
+        return alert('Kamera ya QR inahitaji intaneti mara ya kwanza. Unaweza kuandika namba ya kibali hapo chini.');
+      }
+      const readerEl = document.getElementById('qr-reader');
+      readerEl.classList.remove('hidden');
+      document.getElementById('btn-start-scan').classList.add('hidden');
+      document.getElementById('btn-stop-scan').classList.remove('hidden');
+
+      try {
+        qrScanner = new Html5Qrcode('qr-reader');
+        isScanning = true;
+        await qrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 150 } },
+          (decodedText) => {
+            stopScanner();
+            document.getElementById('scan-input').value = decodedText;
+            lookupOrPrepareScan(decodedText);
+          },
+          () => {}
+        );
+      } catch (err) {
+        isScanning = false;
+        readerEl.classList.add('hidden');
+        document.getElementById('btn-start-scan').classList.remove('hidden');
+        document.getElementById('btn-stop-scan').classList.add('hidden');
+        alert('Kamera imeshindwa kufunguka (hakikisha umeruhusu kamera na uko kwenye HTTPS). Tumia kisanduku cha namba hapo chini.');
+      }
+    }
+
+    async function stopScanner() {
+      if (qrScanner && isScanning) {
+        try { await qrScanner.stop(); } catch (e) {}
+        try { qrScanner.clear(); } catch (e) {}
+      }
+      isScanning = false;
+      document.getElementById('qr-reader').classList.add('hidden');
+      document.getElementById('btn-start-scan').classList.remove('hidden');
+      document.getElementById('btn-stop-scan').classList.add('hidden');
+    }
+
+    function handleManualScan() {
+      const code = document.getElementById('scan-input').value.trim();
+      if (!code) return alert('Andika au scan namba ya kibali kwanza.');
+      lookupOrPrepareScan(code);
+    }
+
+    function lookupOrPrepareScan(code) {
+      const area = document.getElementById('scan-result-area');
+      const norm = code.toLowerCase();
+      const found = permits.find(p =>
+        (p.permit_no && p.permit_no.toLowerCase() === norm) ||
+        (p.scan_code && p.scan_code.toLowerCase() === norm)
+      );
+
+      if (found) {
+        const st = getPermitStats(found);
+        const status = found.status || 'scan';
+        area.innerHTML = `
+          <div class="card" style="border: 2px solid var(--info);">
+            <div class="item-header">
+              <div>
+                <span class="badge badge-${status}">${STATUS_LABELS[status] || status}</span>
+                <h3 style="margin: 6px 0 4px;">Kibali Kimepatikana: ${esc(found.permit_no)}</h3>
+                <div class="meta">Jumla: <strong>${st.total} Tani</strong> | Zimebaki: <strong style="color:var(--primary)">${st.remaining.toFixed(2)} Tani</strong></div>
+                ${found.scan_image ? `<img src="${found.scan_image}" class="scan-thumb" onclick="openImageModal('${found.scan_image}')" />` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="success sm" onclick="goToOrderForPermit('${found.id}')">➕ Toa Oda Kwa Kibali Hiki</button>
+              ${status !== 'scan' ? `<button type="button" class="info sm" onclick="changePermitStatus('${found.id}', 'scan')">Badilisha kuwa Havina Oda</button>` : ''}
+              ${status !== 'completed' ? `<button type="button" class="secondary sm" onclick="changePermitStatus('${found.id}', 'completed')">Weka Kimemalizika</button>` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        pendingQuickScanImg = null;
+        area.innerHTML = `
+          <div class="card" style="border: 2px solid var(--primary);">
+            <h3 style="margin-bottom:4px;">Kibali Kipya — Havina Oda</h3>
+            <p class="meta">Kibali "<strong>${esc(code)}</strong>" hakipo bado. Kihifadhi sasa kwenye <strong>Hali ya Havina Oda</strong>:</p>
+            <form onsubmit="saveQuickScanPermit(event)">
+              <div class="grid">
+                <div>
+                  <label>Namba ya Kibali *</label>
+                  <input type="text" id="qs-no" required value="${esc(code)}" />
+                </div>
+                <div>
+                  <label>Idadi *</label>
+                  <input type="number" id="qs-qty" required min="1" step="any" value="1" />
+                </div>
+                <div>
+                  <label>Jumla ya Tani *</label>
+                  <input type="number" id="qs-tons" required min="0.01" step="any" placeholder="Mfano: 30" />
+                </div>
+                <div>
+                  <label>Picha ya Kibali (Hiari)</label>
+                  <input type="file" accept="image/*" capture="environment" onchange="previewPermitFile(this, 'qs-img-preview', true)" />
+                  <img id="qs-img-preview" class="scan-thumb hidden" />
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <label>Maelezo (Hiari)</label>
+                <input type="text" id="qs-notes" placeholder="Mfano: Kinasubiri mteja" />
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px;">
+                <button type="submit">Hifadhi Kibali</button>
+                <button type="button" class="secondary" onclick="document.getElementById('scan-result-area').innerHTML=''">Funga</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    async function saveQuickScanPermit(e) {
+      e.preventDefault();
+      const no = document.getElementById('qs-no').value.trim();
+      const row = {
+        permit_no: no,
+        scan_code: document.getElementById('scan-input').value.trim() || no,
+        status: 'scan',
+        quantity: Number(document.getElementById('qs-qty').value),
+        total_tons: Number(document.getElementById('qs-tons').value),
+        date: todayISO(),
+        notes: document.getElementById('qs-notes').value.trim(),
+        scan_image: pendingQuickScanImg
+      };
+
+      await insertPermitRow(row);
+      pendingQuickScanImg = null;
+      document.getElementById('scan-input').value = '';
+      document.getElementById('scan-result-area').innerHTML = `
+        <div class="card" style="background:#dcfce7; color:#15803d;">
+          ✅ Kibali <strong>${esc(no)}</strong> kimehifadhiwa. Hali yake: <strong>Havina Oda</strong>!
+        </div>
+      `;
+    }
+
+    async function insertPermitRow(row) {
+      if (useCloud) {
+        const { data, error } = await sb.from('mizigo_permits').insert([row]).select().single();
+        if (error) return alert('Hitilafu: ' + error.message);
+        permits.unshift(data);
+      } else {
+        permits.unshift({ id: uid(), ...row, created_at: new Date().toISOString() });
+        saveLocal();
+      }
+      renderAll();
+    }
+
+    async function changePermitStatus(id, newStatus) {
+      if (useCloud) {
+        const { error } = await sb.from('mizigo_permits').update({ status: newStatus }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+      const p = permits.find(x => x.id === id);
+      if (p) p.status = newStatus;
+      if (!useCloud) saveLocal();
+      renderAll();
+      if (document.getElementById('scan-result-area').innerHTML && p) {
+        lookupOrPrepareScan(p.permit_no);
+      }
+    }
+
+    function goToOrderForPermit(permitId) {
+      const orderBtn = document.querySelectorAll('.nav-btn')[2];
+      switchTab('orders', orderBtn);
+      document.getElementById('o-permit').value = permitId;
+      document.getElementById('o-customer').focus();
+    }
+
+    document.getElementById('permit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const row = {
+        permit_no: document.getElementById('p-no').value.trim(),
+        scan_code: document.getElementById('p-scan-code').value.trim() || document.getElementById('p-no').value.trim(),
+        status: document.getElementById('p-status').value,
+        quantity: Number(document.getElementById('p-qty').value),
+        total_tons: Number(document.getElementById('p-tons').value),
+        date: document.getElementById('p-date').value,
+        notes: document.getElementById('p-notes').value.trim(),
+        scan_image: pendingPermitImg
+      };
+
+      await insertPermitRow(row);
+      e.target.reset();
+      pendingPermitImg = null;
+      document.getElementById('p-img-preview').classList.add('hidden');
+      document.getElementById('p-qty').value = 1;
+      document.getElementById('p-date').value = todayISO();
+    });
+
+    async function deletePermit(id) {
+      if (!confirm('Una uhakika unataka kufuta kibali hiki?')) return;
+      if (useCloud) {
+        const { error } = await sb.from('mizigo_permits').delete().eq('id', id);
+        if (error) return alert(error.message);
+      }
+      permits = permits.filter(p => p.id !== id);
+      if (!useCloud) saveLocal();
+      renderAll();
+    }
+
+    function normalizeCustomerName(name) {
+      return String(name || '').trim().toLocaleLowerCase();
+    }
+
+    function renderCustomerOptions() {
+      const datalist = document.getElementById('customer-options');
+      if (!datalist) return;
+      datalist.innerHTML = customers.map(c => `<option value="${esc(c.name)}"></option>`).join('');
+    }
+
+    async function getOrCreateCustomer(name, phone) {
+      const cleanName = String(name || '').trim();
+      const cleanPhone = String(phone || '').trim();
+      let found = customers.find(c => normalizeCustomerName(c.name) === normalizeCustomerName(cleanName));
+      if (found) {
+        if (cleanPhone && !found.phone) {
+          if (useCloud) {
+            const { data, error } = await sb.from('mizigo_customers').update({ phone: cleanPhone }).eq('id', found.id).select().single();
+            if (error) throw error;
+            found = data;
+          } else found.phone = cleanPhone;
+          customers = customers.map(c => c.id === found.id ? found : c);
+        }
+        return found;
+      }
+      const row = { name: cleanName, phone: cleanPhone };
+      if (useCloud) {
+        const { data, error } = await sb.from('mizigo_customers').insert([row]).select().single();
+        if (error) throw error;
+        customers.push(data);
+        return data;
+      }
+      const created = { id: uid(), ...row, created_at: new Date().toISOString() };
+      customers.push(created);
+      return created;
+    }
+
+    document.getElementById('o-customer').addEventListener('input', () => {
+      const name = document.getElementById('o-customer').value.trim();
+      const found = customers.find(c => normalizeCustomerName(c.name) === normalizeCustomerName(name));
+      if (found && found.phone) document.getElementById('o-phone').value = found.phone;
+    });
+
+    function renderCustomers() {
+      renderCustomerOptions();
+      const box = document.getElementById('customers-list');
+      if (!box) return;
+      if (!customers.length) { box.innerHTML = '<p class="meta">Bado hakuna wateja waliosajiliwa.</p>'; return; }
+      box.innerHTML = [...customers].sort((a,b) => String(a.name).localeCompare(String(b.name))).map(c => {
+        const customerOrders = orders.filter(o => o.customer_id === c.id || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(c.name)));
+        const totalTons = customerOrders.reduce((sum,o) => sum + Number(o.tons || 0), 0);
+        return `<div class="item-card"><div class="item-header"><div><strong>${esc(c.name)}</strong><div class="meta">Simu: ${esc(c.phone || '-')} | Oda: ${customerOrders.length} | Jumla: ${totalTons.toFixed(2)} Tani</div></div><button class="info sm" type="button" onclick="showCustomerHistory('${c.id}')">Ona oda zake</button></div></div>`;
+      }).join('');
+    }
+
+    function showCustomerHistory(customerId) {
+      const customer = customers.find(c => c.id === customerId);
+      if (!customer) return;
+      const history = orders.filter(o => o.customer_id === customerId || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name)));
+      document.getElementById('customer-history-title').textContent = `Oda za ${customer.name}`;
+      document.getElementById('customer-history-list').innerHTML = history.length ? history.map(o => {
+        const permit = permits.find(p => p.id === o.permit_id);
+        return `<div class="item-card"><strong>${esc(o.order_date)}</strong> — ${Number(o.tons || 0)} Tani<div class="meta">Kibali: ${esc(permit ? permit.permit_no : 'N/A')} | Idadi: ${esc(o.quantity)} | Eneo: ${esc(o.destination || '-')} | Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</div></div>`;
+      }).join('') : '<p class="meta">Mteja huyu bado hana oda.</p>';
+      document.getElementById('customer-history-card').classList.remove('hidden');
+      document.getElementById('customer-history-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeCustomerHistory() {
+      document.getElementById('customer-history-card').classList.add('hidden');
+    }
+
+    document.getElementById('order-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const permitId = document.getElementById('o-permit').value;
+      const tons = Number(document.getElementById('o-tons').value);
+      const permit = permits.find(p => p.id === permitId);
+
+      if (!permit) return alert('Tafadhali chagua kibali kwanza (au tengeneza kibali kipya).');
+      const stats = getPermitStats(permit);
+      if (tons > stats.remaining) {
+        if (!confirm(`Tahadhari: Tani unazoingiza (${tons}) zinazidi salio la kibali (${stats.remaining.toFixed(2)} Tani). Unataka kuendelea?`)) {
+          return;
+        }
+      }
+
+      let customer;
+      try {
+        customer = await getOrCreateCustomer(
+          document.getElementById('o-customer').value,
+          document.getElementById('o-phone').value
+        );
+      } catch (error) {
+        return alert('Imeshindikana kuhifadhi mteja: ' + error.message);
+      }
+
+      const row = {
+        customer_id: customer.id,
+        permit_id: permitId,
+        customer_name: customer.name,
+        customer_phone: customer.phone || document.getElementById('o-phone').value.trim(),
+        destination: document.getElementById('o-dest').value.trim(),
+        quantity: Number(document.getElementById('o-qty').value || 1),
+        tons: tons,
+        order_date: document.getElementById('o-date').value,
+        status: 'pending',
+        signature_data: null,
+        delivered_at: null
+      };
+
+      if (useCloud) {
+        const { data, error } = await sb.from('mizigo_orders').insert([row]).select().single();
+        if (error) return alert('Hitilafu: ' + error.message);
+        orders.unshift(data);
+      } else {
+        orders.unshift({ id: uid(), ...row, created_at: new Date().toISOString() });
+      }
+
+      const newRemaining = stats.remaining - tons;
+      const nextStatus = newRemaining <= 0 ? 'completed' : 'active';
+      if (permit.status !== nextStatus) {
+        permit.status = nextStatus;
+        if (useCloud) await sb.from('mizigo_permits').update({ status: nextStatus }).eq('id', permit.id);
+      }
+
+      if (!useCloud) saveLocal();
+      e.target.reset();
+      document.getElementById('o-qty').value = 1;
+      document.getElementById('o-date').value = todayISO();
+      renderAll();
+    });
+
+    async function deleteOrder(id) {
+      if (!confirm('Futa oda hii?')) return;
+      if (useCloud) {
+        const { error } = await sb.from('mizigo_orders').delete().eq('id', id);
+        if (error) return alert(error.message);
+      }
+      orders = orders.filter(o => o.id !== id);
+      if (!useCloud) saveLocal();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderScanWaitingList();
+      renderPermits();
+      renderPermitSelect();
+      renderOrders();
+      renderCustomers();
+      renderReport();
+    }
+
+    function renderScanWaitingList() {
+      const container = document.getElementById('scan-waiting-list');
+      const waiting = permits.filter(p => (p.status || 'scan') === 'scan');
+      if (!waiting.length) {
+        container.innerHTML = '<p class="meta">Hakuna vibali vyenye hali ya Havina Oda kwa sasa.</p>';
+        return;
+      }
+      container.innerHTML = waiting.map(p => {
+        const st = getPermitStats(p);
+        return `
+          <div class="item-card">
+            <div class="item-header">
+              <div>
+                <strong>${esc(p.permit_no)}</strong> <span class="badge badge-scan">Havina Oda</span>
+                <div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | <strong>${st.remaining.toFixed(2)} Tani</strong></div>
+                ${p.notes ? `<div class="meta">${esc(p.notes)}</div>` : ''}
+                ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''}
+              </div>
+              <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPermits() {
+      const filter = document.getElementById('permit-filter').value;
+      const list = permits.filter(p => filter === 'all' || (p.status || 'scan') === filter);
+      const container = document.getElementById('permits-list');
+
+      if (!list.length) {
+        container.innerHTML = '<p class="meta">Hakuna vibali katika orodha hii.</p>';
+        return;
+      }
+      container.innerHTML = list.map(p => {
+        const st = getPermitStats(p);
+        const status = p.status || 'scan';
+        const pct = st.total > 0 ? Math.min(100, (st.used / st.total) * 100) : 0;
+        return `
+          <div class="item-card">
+            <div class="item-header">
+              <div>
+                <strong>${esc(p.permit_no)}</strong>
+                <span class="badge badge-${status}">${STATUS_LABELS[status] || status}</span>
+                <div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | Jumla: <strong>${st.total} Tani</strong></div>
+                <div class="meta">Zimetumika: ${st.used.toFixed(2)} Tani | <strong style="color:var(--primary)">Zimebaki: ${st.remaining.toFixed(2)} Tani</strong></div>
+                ${p.notes ? `<div class="meta">Maelezo: ${esc(p.notes)}</div>` : ''}
+                ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                <select onchange="changePermitStatus('${p.id}', this.value)" style="width:auto; padding:4px; font-size:0.8rem;">
+                  <option value="scan" ${status === 'scan' ? 'selected' : ''}>Havina Oda</option>
+                  <option value="active" ${status === 'active' ? 'selected' : ''}>Kime Scan</option>
+                  <option value="completed" ${status === 'completed' ? 'selected' : ''}>Kimemalizika</option>
+                </select>
+                <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>
+                <button class="danger" onclick="deletePermit('${p.id}')">Futa</button>
+              </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPermitSelect() {
+      const sel = document.getElementById('o-permit');
+      if (!permits.length) {
+        sel.innerHTML = '<option value="">-- Tengeneza au Scan Kibali Kwanza --</option>';
+        return;
+      }
+      const sorted = [...permits].sort((a, b) => {
+        const rank = { scan: 0, active: 1, completed: 2 };
+        return (rank[a.status || 'scan'] ?? 1) - (rank[b.status || 'scan'] ?? 1);
+      });
+      sel.innerHTML = sorted.map(p => {
+        const st = getPermitStats(p);
+        const tag = (p.status || 'scan') === 'scan' ? '[Havina Oda]' : (p.status === 'completed' ? '[Imeisha]' : '[Kime Scan]');
+        return `<option value="${p.id}">${esc(p.permit_no)} ${tag} - Baki: ${st.remaining.toFixed(2)} Tani</option>`;
+      }).join('');
+    }
+
+    function renderOrders() {
+      const filter = document.getElementById('order-filter').value;
+      const list = orders.filter(o => filter === 'all' || o.status === filter);
+      const container = document.getElementById('orders-list');
+
+      if (!list.length) {
+        container.innerHTML = '<p class="meta">Hakuna oda katika orodha hii.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(o => {
+        const p = permits.find(x => x.id === o.permit_id);
+        const isDelivered = o.status === 'delivered';
+        return `
+          <div class="item-card">
+            <div class="item-header">
+              <div>
+                <strong>${esc(o.customer_name)}</strong>
+                <span class="badge ${isDelivered ? 'badge-delivered' : 'badge-pending'}">
+                  ${isDelivered ? 'Imefikishwa' : 'Inasubiri'}
+                </span>
+                <div class="meta">Tarehe: ${esc(o.order_date)} | Simu: ${esc(o.customer_phone || '-')}</div>
+                <div class="meta">Kibali: <strong>${esc(p ? p.permit_no : 'N/A')}</strong> | Idadi: ${o.quantity} | <strong>${o.tons} Tani</strong></div>
+                ${o.destination ? `<div class="meta">Eneo: ${esc(o.destination)}</div>` : ''}
+                ${isDelivered && o.signature_data ? `<div><img src="${o.signature_data}" class="sig-thumb" alt="Sahihi" /></div>` : ''}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                ${!isDelivered ? `<button class="success sm" onclick="openSigModal('${o.id}')">✍️ Weka Sahihi</button>` : ''}
+                <button class="danger" onclick="deleteOrder('${o.id}')">Futa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const canvas = document.getElementById('sig-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let hasSigned = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      hasSigned = true;
+      const pos = getPos(e);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+    function endDraw() { drawing = false; }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSigned = false;
+    }
+
+    function openSigModal(orderId) {
+      activeOrderId = orderId;
+      const o = orders.find(x => x.id === orderId);
+      document.getElementById('sig-order-info').textContent = `Mteja: ${o.customer_name} | Mzigo: ${o.tons} Tani`;
+      clearCanvas();
+      document.getElementById('sig-modal').classList.add('open');
+    }
+
+    function closeSigModal() {
+      document.getElementById('sig-modal').classList.remove('open');
+      activeOrderId = null;
+    }
+
+    async function saveSignature() {
+      if (!hasSigned) return alert('Tafadhali mteja aweke sahihi kwanza.');
+      const sigData = canvas.toDataURL('image/png');
+      const now = new Date().toISOString();
+
+      if (useCloud) {
+        const { error } = await sb.from('mizigo_orders')
+          .update({ status: 'delivered', signature_data: sigData, delivered_at: now })
+          .eq('id', activeOrderId);
+        if (error) return alert('Hitilafu: ' + error.message);
+      }
+
+      const idx = orders.findIndex(o => o.id === activeOrderId);
+      if (idx > -1) {
+        orders[idx].status = 'delivered';
+        orders[idx].signature_data = sigData;
+        orders[idx].delivered_at = now;
+      }
+      if (!useCloud) saveLocal();
+      closeSigModal();
+      renderAll();
+    }
+
+    function getFilteredReportOrders() {
+      const from = document.getElementById('rep-from').value;
+      const to = document.getElementById('rep-to').value;
+      return orders.filter(o => (!from || o.order_date >= from) && (!to || o.order_date <= to));
+    }
+
+    function renderReport() {
+      const from = document.getElementById('rep-from').value;
+      const to = document.getElementById('rep-to').value;
+      const list = getFilteredReportOrders();
+
+      document.getElementById('rep-period-text').textContent = `Kipindi: ${from || 'Mwanzo'} mpaka ${to || 'Leo'}`;
+
+      const totalTons = list.reduce((s, o) => s + Number(o.tons || 0), 0);
+      const deliveredCount = list.filter(o => o.status === 'delivered').length;
+      const scanWaiting = permits.filter(p => (p.status || 'scan') === 'scan').length;
+
+      document.getElementById('rep-summary').innerHTML = `
+        <div class="item-card"><strong>Jumla ya Oda:</strong> ${list.length}</div>
+        <div class="item-card"><strong>Zimefikishwa (Sahihi):</strong> ${deliveredCount}</div>
+        <div class="item-card"><strong>Jumla ya Tani:</strong> ${totalTons.toFixed(2)} Tani</div>
+        <div class="item-card"><strong>Vibali Havina Oda:</strong> ${scanWaiting}</div>
+      `;
+
+      const tbody = document.getElementById('rep-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Hakuna taarifa katika tarehe hizi.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(o => {
+        const p = permits.find(x => x.id === o.permit_id);
+        return `
+          <tr>
+            <td>${esc(o.order_date)}</td>
+            <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></td>
+            <td>${esc(p ? p.permit_no : 'N/A')}</td>
+            <td>${o.quantity}</td>
+            <td><strong>${o.tons}</strong></td>
+            <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
+            <td>${o.signature_data ? `<img src="${o.signature_data}" style="max-height:35px;" />` : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function downloadCSV() {
+      const list = getFilteredReportOrders();
+      if (!list.length) return alert('Hakuna data ya kupakua katika tarehe hizi.');
+      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const headers = ['Tarehe', 'Mteja', 'Simu', 'Eneo', 'Kibali', 'Idadi', 'Tani', 'Hali', 'Tarehe ya Kupokelewa'];
+      const rows = list.map(o => {
+        const p = permits.find(x => x.id === o.permit_id);
+        return [
+          o.order_date, o.customer_name, o.customer_phone, o.destination,
+          p ? p.permit_no : 'N/A', o.quantity, o.tons,
+          o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri',
+          o.delivered_at ? o.delivered_at.split('T')[0] : ''
+        ].map(csvCell).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ripoti_${document.getElementById('rep-from').value}_hadi_${document.getElementById('rep-to').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tab, btn) {
+      if (tab !== 'scan') stopScanner();
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tab === 'reports') renderReport();
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
