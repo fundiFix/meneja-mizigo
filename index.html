@@ -713,8 +713,9 @@
       const no = document.getElementById('qs-no').value.trim();
       const row = {
         permit_no: no,
-        scan_code: document.getElementById('scan-input').value.trim() || no,
-        status: 'scan',
+scan_code: document.getElementById('scan-input').value.trim() || no,
+permit_type: document.getElementById('qs-type').value,
+status: 'scan',
         quantity: Number(document.getElementById('qs-qty').value),
         total_tons: Number(document.getElementById('qs-tons').value),
         date: todayISO(),
