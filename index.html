@@ -545,10 +545,11 @@
 
     async function loadData() {
       if (useCloud) {
-        const [pRes, oRes, cRes] = await Promise.all([
+        const [pRes, oRes, cRes, hRes] = await Promise.all([
           sb.from('mizigo_permits').select('*').order('created_at', { ascending: false }),
-          sb.from('mizigo_orders').select('*').order('created_at', { ascending: false }),
-          sb.from('mizigo_customers').select('*').order('name', { ascending: true })
+sb.from('mizigo_orders').select('*').order('created_at', { ascending: false }),
+sb.from('mizigo_customers').select('*').order('name', { ascending: true }),
+sb.from('mizigo_permit_stock_history').select('*').order('created_at', { ascending: false })
         ]);
         if (pRes.error) alert(pRes.error.message);
         if (oRes.error) alert(oRes.error.message);
