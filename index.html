@@ -1086,6 +1086,7 @@ status: 'scan',
                   <option value="completed" ${status === 'completed' ? 'selected' : ''}>Kimemalizika</option>
                 </select>
                 <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>
+                <button class="success sm" onclick="addPermitStock('${p.id}')">➕ Ongeza Stock</button>
                 <button class="danger" onclick="deletePermit('${p.id}')">Futa</button>
               </div>
             </div>
