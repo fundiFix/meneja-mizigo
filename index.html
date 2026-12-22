@@ -1076,6 +1076,17 @@ status: 'scan',
         const st = getPermitStats(p);
         const status = p.status || 'scan';
         const pct = st.total > 0 ? Math.min(100, (st.used / st.total) * 100) : 0;
+        const history = stockHistory.filter(h => h.permit_id === p.id);
+const historyHTML = history.length
+  ? history.map(h => `
+      <div class="meta">
+        ${h.entry_type === 'INITIAL' ? 'Stock ya mwanzo' : 'Stock iliyoongezwa'}:
+        ${h.quantity} vipande | ${Number(h.tons).toFixed(2)} Tani
+        <br>Tarehe: ${new Date(h.created_at).toLocaleString()}
+        ${h.notes ? '<br>Maelezo: ' + esc(h.notes) : ''}
+      </div>
+    `).join('')
+  : '<div class="meta">Hakuna historia ya stock.</div>';
         return `
           <div class="item-card">
             <div class="item-header">
