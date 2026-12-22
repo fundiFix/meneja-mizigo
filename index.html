@@ -555,8 +555,13 @@ sb.from('mizigo_permit_stock_history').select('*').order('created_at', { ascendi
         if (oRes.error) alert(oRes.error.message);
         if (cRes.error) alert('Wateja: ' + cRes.error.message + ' — hakikisha umeendesha SQL mpya ya wateja.');
         permits = pRes.data || [];
-        orders = oRes.data || [];
-        customers = cRes.data || [];
+orders = oRes.data || [];
+customers = cRes.data || [];
+stockHistory = hRes.data || [];
+
+if (hRes.error) {
+  alert('Historia ya stock: ' + hRes.error.message);
+}
       } else {
         permits = JSON.parse(localStorage.getItem('app_permits') || '[]');
         orders = JSON.parse(localStorage.getItem('app_orders') || '[]');
