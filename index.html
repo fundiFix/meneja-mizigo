@@ -975,6 +975,81 @@ status: 'scan',
       `;
     }).join('');
     }
+    async function editCustomer(id) {
+  const customer = customers.find(c => c.id === id);
+  if (!customer) return alert('Mteja hakupatikana.');
+
+  const name = prompt('Jina la mteja:', customer.name);
+  if (name === null) return;
+
+  if (!name.trim()) return alert('Jina haliwezi kuwa tupu.');
+
+  const phone = prompt('Namba ya simu:', customer.phone || '');
+  if (phone === null) return;
+
+  const updatedData = {
+    name: name.trim(),
+    phone: phone.trim()
+  };
+
+  if (useCloud) {
+    const { error } = await sb
+      .from('mizigo_customers')
+      .update(updatedData)
+      .eq('id', id);
+
+    if (error) return alert('Imeshindikana kuhariri: ' + error.message);
+  }
+
+  Object.assign(customer, updatedData);
+
+  if (!useCloud) saveLocal();
+
+  renderAll();
+  alert('Taarifa za mteja zimebadilishwa.');
+}
+
+
+async function deleteCustomer(id) {
+  const customer = customers.find(c => c.id === id);
+  if (!customer) return alert('Mteja hakupatikana.');
+
+  if (!confirm(
+    'Una uhakika unataka kumfuta ' + customer.name +
+    '? Oda zake za zamani zitabaki kwenye historia.'
+  )) return;
+
+  if (useCloud) {
+    const { error: detachError } = await sb
+      .from('mizigo_orders')
+      .update({ customer_id: null })
+      .eq('customer_id', id);
+
+    if (detachError) {
+      return alert('Imeshindikana kumtenganisha na oda zake: ' + detachError.message);
+    }
+
+    const { error: deleteError } = await sb
+      .from('mizigo_customers')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) {
+      return alert('Imeshindikana kufuta mteja: ' + deleteError.message);
+    }
+  } else {
+    orders.forEach(o => {
+      if (o.customer_id === id) o.customer_id = null;
+    });
+  }
+
+  customers = customers.filter(c => c.id !== id);
+
+  if (!useCloud) saveLocal();
+
+  renderAll();
+  alert('Mteja amefutwa. Historia ya oda zake imehifadhiwa.');
+}
 
     function showCustomerHistory(customerId) {
       const customer = customers.find(c => c.id === customerId);
