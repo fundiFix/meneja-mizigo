@@ -584,6 +584,86 @@
       const total = Number(permit.total_tons || 0);
       return { used: usedTons, remaining: Math.max(0, total - usedTons), total };
     }
+    async function addPermitStock(id) {
+  const permit = permits.find(p => p.id === id);
+  if (!permit) return alert('Kibali hakijapatikana.');
+
+  const qtyText = prompt('Ingiza idadi ya vipande vilivyoongezwa:');
+  if (qtyText === null) return;
+  const quantity = Number(qtyText);
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    return alert('Weka idadi sahihi.');
+  }
+
+  const tonsText = prompt('Ingiza tani zilizoongezwa:');
+  if (tonsText === null) return;
+  const tons = Number(tonsText);
+
+  if (!Number.isFinite(tons) || tons <= 0) {
+    return alert('Weka tani sahihi.');
+  }
+
+  const notes = prompt('Maelezo ya nyongeza (hiari):') || '';
+
+  const newQuantity = Number(permit.quantity || 0) + quantity;
+  const newTotalTons = Number(permit.total_tons || 0) + tons;
+
+  if (useCloud) {
+    const { data: updated, error: updateError } = await sb
+      .from('mizigo_permits')
+      .update({
+        quantity: newQuantity,
+        total_tons: newTotalTons
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (updateError) {
+      return alert('Hitilafu ya kuongeza stock: ' + updateError.message);
+    }
+
+    Object.assign(permit, updated);
+
+    const { error: historyError } = await sb
+      .from('mizigo_permit_stock_history')
+      .insert([{
+        user_id: currentUser.id,
+        permit_id: id,
+        entry_type: 'ADDITION',
+        quantity: quantity,
+        tons: tons,
+        notes: notes.trim()
+      }]);
+
+    if (historyError) {
+      renderAll();
+      return alert(
+        'Stock imeongezwa, lakini historia haijahifadhiwa. Usiongeze tena. Hitilafu: ' +
+        historyError.message
+      );
+    }
+  } else {
+    permit.quantity = newQuantity;
+    permit.total_tons = newTotalTons;
+
+    permit.stock_history = permit.stock_history || [];
+    permit.stock_history.push({
+      id: uid(),
+      entry_type: 'ADDITION',
+      quantity: quantity,
+      tons: tons,
+      notes: notes.trim(),
+      created_at: new Date().toISOString()
+    });
+
+    saveLocal();
+  }
+
+  renderAll();
+  alert('Stock imeongezwa kikamilifu.');
+        }
 
     async function startScanner() {
       if (typeof Html5Qrcode === 'undefined') {
