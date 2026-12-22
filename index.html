@@ -1054,7 +1054,7 @@ status: 'scan',
                   ${isDelivered ? 'Imefikishwa' : 'Inasubiri'}
                 </span>
                 <div class="meta">Tarehe: ${esc(o.order_date)} | Simu: ${esc(o.customer_phone || '-')}</div>
-                <div class="meta">Kibali: <strong>${esc(p ? p.permit_no : 'N/A')}</strong> | Idadi: ${o.quantity} | <strong>${o.tons} Tani</strong></div>
+                <div class="meta">Kibali: <strong>${esc(p ? p.permit_no : 'N/A')}</strong> | Kundi: <strong>${esc(p ? p.permit_type || 'Halijawekwa' : '-')}</strong> | Idadi: ${o.quantity} | <strong>${o.tons} Tani</strong></div>
                 ${o.destination ? `<div class="meta">Eneo: ${esc(o.destination)}</div>` : ''}
                 ${isDelivered && o.signature_data ? `<div><img src="${o.signature_data}" class="sig-thumb" alt="Sahihi" /></div>` : ''}
               </div>
