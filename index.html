@@ -930,15 +930,50 @@ status: 'scan',
     });
 
     function renderCustomers() {
-      renderCustomerOptions();
-      const box = document.getElementById('customers-list');
-      if (!box) return;
-      if (!customers.length) { box.innerHTML = '<p class="meta">Bado hakuna wateja waliosajiliwa.</p>'; return; }
-      box.innerHTML = [...customers].sort((a,b) => String(a.name).localeCompare(String(b.name))).map(c => {
-        const customerOrders = orders.filter(o => o.customer_id === c.id || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(c.name)));
-        const totalTons = customerOrders.reduce((sum,o) => sum + Number(o.tons || 0), 0);
-        return `<div class="item-card"><div class="item-header"><div><strong>${esc(c.name)}</strong><div class="meta">Simu: ${esc(c.phone || '-')} | Oda: ${customerOrders.length} | Jumla: ${totalTons.toFixed(2)} Tani</div></div><button class="info sm" type="button" onclick="showCustomerHistory('${c.id}')">Ona oda zake</button></div></div>`;
-      }).join('');
+  renderCustomerOptions();
+  const box = document.getElementById('customers-list');
+  if (!box) return;
+
+  if (!customers.length) {
+    box.innerHTML = '<p class="meta">Bado hakuna wateja waliosajiliwa.</p>';
+    return;
+  }
+
+  box.innerHTML = [...customers]
+    .sort((a,b) => String(a.name).localeCompare(String(b.name)))
+    .map(c => {
+      const customerOrders = orders.filter(o =>
+        o.customer_id === c.id ||
+        (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(c.name))
+      );
+
+      const totalTons = customerOrders.reduce(
+        (sum,o) => sum + Number(o.tons || 0), 0
+      );
+
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div>
+              <strong>${esc(c.name)}</strong>
+              <div class="meta">
+                Simu: ${esc(c.phone || '-')} |
+                Oda: ${customerOrders.length} |
+                Jumla: ${totalTons.toFixed(2)} Tani
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="info sm" type="button"
+                onclick="showCustomerHistory('${c.id}')">Ona oda zake</button>
+              <button class="success sm" type="button"
+                onclick="editCustomer('${c.id}')">✏️ Edit</button>
+              <button class="danger sm" type="button"
+                onclick="deleteCustomer('${c.id}')">🗑️ Futa</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
     }
 
     function showCustomerHistory(customerId) {
