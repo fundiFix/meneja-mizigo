@@ -993,11 +993,9 @@ status: 'scan',
           <div class="item-card">
             <div class="item-header">
               <div>
-                <strong>${esc(p.permit_no)}</strong>
-<span class="badge badge-${status}">${STATUS_LABELS[status] || status}</span>
+                <strong>${esc(p.permit_no)}</strong> <span class="badge badge-scan">Havina Oda</span>
 <div class="meta">Kundi la Mzigo: <strong>${esc(p.permit_type || 'Halijawekwa')}</strong></div>
-                <div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | Jumla: <strong>${st.total} Tani</strong></div>
-                <div class="meta">Zimetumika: ${st.used.toFixed(2)} Tani | <strong style="color:var(--primary)">Zimebaki: ${st.remaining.toFixed(2)} Tani</strong></div>
+<div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | <strong>${st.remaining.toFixed(2)} Tani</strong></div>
                 ${p.notes ? `<div class="meta">Maelezo: ${esc(p.notes)}</div>` : ''}
                 ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''}
               </div>
