@@ -1347,17 +1347,27 @@ const historyHTML = history.length
       const now = new Date().toISOString();
 
       if (useCloud) {
-        const { error } = await sb.from('mizigo_orders')
-          .update({ status: 'delivered', signature_data: sigData, delivered_at: now })
-          .eq('id', activeOrderId);
-        if (error) return alert('Hitilafu: ' + error.message);
-      }
+  const { data, error } = await sb.from('mizigo_orders')
+    .update({
+      status: 'delivered',
+      signature_data: sigData,
+      delivered_at: now
+    })
+    .eq('id', activeOrderId)
+    .select()
+    .single();
 
-      const idx = orders.findIndex(o => o.id === activeOrderId);
-      if (idx > -1) {
-        orders[idx].status = 'delivered';
-        orders[idx].signature_data = sigData;
-        orders[idx].delivered_at = now;
+  if (error) return alert('Hitilafu: ' + error.message);
+
+  const idx = orders.findIndex(o => o.id === activeOrderId);
+  if (idx > -1) Object.assign(orders[idx], data);
+} else {
+  const idx = orders.findIndex(o => o.id === activeOrderId);
+  if (idx > -1) {
+    orders[idx].status = 'delivered';
+    orders[idx].signature_data = sigData;
+    orders[idx].delivered_at = now;
+  }
       }
       if (!useCloud) saveLocal();
       closeSigModal();
