@@ -1052,16 +1052,51 @@ async function deleteCustomer(id) {
 }
 
     function showCustomerHistory(customerId) {
-      const customer = customers.find(c => c.id === customerId);
-      if (!customer) return;
-      const history = orders.filter(o => o.customer_id === customerId || (!o.customer_id && normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name)));
-      document.getElementById('customer-history-title').textContent = `Oda za ${customer.name}`;
-      document.getElementById('customer-history-list').innerHTML = history.length ? history.map(o => {
+  const customer = customers.find(c => c.id === customerId);
+  if (!customer) return;
+
+  const history = orders.filter(o =>
+    o.customer_id === customerId ||
+    (!o.customer_id &&
+    normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name))
+  );
+
+  document.getElementById('customer-history-title').textContent =
+    `Oda za ${customer.name}`;
+
+  document.getElementById('customer-history-list').innerHTML = `
+    ${history.length ? `
+      <button class="success"
+        onclick="downloadCustomerReceipt('${customerId}')"
+        style="width:100%; margin-bottom:12px;">
+        📄 Pakua Risiti ya Oda Zote (PDF)
+      </button>
+
+      ${history.map(o => {
         const permit = permits.find(p => p.id === o.permit_id);
-        return `<div class="item-card"><strong>${esc(o.order_date)}</strong> — ${Number(o.tons || 0)} Tani<div class="meta">Kibali: ${esc(permit ? permit.permit_no : 'N/A')} | Idadi: ${esc(o.quantity)} | Eneo: ${esc(o.destination || '-')} | Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</div></div>`;
-      }).join('') : '<p class="meta">Mteja huyu bado hana oda.</p>';
-      document.getElementById('customer-history-card').classList.remove('hidden');
-      document.getElementById('customer-history-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        return `
+          <div class="item-card">
+            <strong>${esc(o.order_date)}</strong>
+            — ${Number(o.tons || 0)} Tani
+
+            <div class="meta">
+              Kibali: ${esc(permit ? permit.permit_no : 'N/A')}
+              | Kundi: ${esc(permit ? permit.permit_type || '-' : '-')}
+              | Idadi: ${esc(o.quantity)}
+              | Eneo: ${esc(o.destination || '-')}
+              | Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    ` : '<p class="meta">Mteja huyu bado hana oda.</p>'}
+  `;
+
+  document.getElementById('customer-history-card').classList.remove('hidden');
+
+  document.getElementById('customer-history-card')
+    .scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function closeCustomerHistory() {
