@@ -1173,60 +1173,116 @@ async function deleteCustomer(id) {
       }).join('');
     }
 
-    function renderPermits() {
-      const filter = document.getElementById('permit-filter').value;
-      const list = permits.filter(p => filter === 'all' || (p.status || 'scan') === filter);
-      const container = document.getElementById('permits-list');
+    
+function renderPermits() {
+  const filter = document.getElementById('permit-filter').value;
+  const container = document.getElementById('permits-list');
 
-      if (!list.length) {
-        container.innerHTML = '<p class="meta">Hakuna vibali katika orodha hii.</p>';
-        return;
+  const permitData = permits.map(p => {
+    const st = getPermitStats(p);
+    const permitOrders = orders.filter(o => o.permit_id === p.id);
+
+    let status = 'scan';
+    let statusLabel = 'Havina Oda';
+    let badgeClass = 'badge-scan';
+
+    if (permitOrders.length > 0) {
+      const hasPending = permitOrders.some(o => o.status !== 'delivered');
+
+      if (hasPending) {
+        status = 'active';
+        statusLabel = 'Kina Oda';
+        badgeClass = 'badge-pending';
+      } else {
+        status = 'completed';
+        statusLabel = 'Kimemalizika';
+        badgeClass = 'badge-delivered';
       }
-      container.innerHTML = list.map(p => {
-        const st = getPermitStats(p);
-        const status = p.status || 'scan';
-        const pct = st.total > 0 ? Math.min(100, (st.used / st.total) * 100) : 0;
-        const history = stockHistory.filter(h => h.permit_id === p.id);
-const historyHTML = history.length
-  ? history.map(h => `
-      <div class="meta">
-        ${h.entry_type === 'INITIAL' ? 'Stock ya mwanzo' : 'Stock iliyoongezwa'}:
-        ${h.quantity} vipande | ${Number(h.tons).toFixed(2)} Tani
-        <br>Tarehe: ${new Date(h.created_at).toLocaleString()}
-        ${h.notes ? '<br>Maelezo: ' + esc(h.notes) : ''}
-      </div>
-    `).join('')
-  : '<div class="meta">Hakuna historia ya stock.</div>';
-        return `
-          <div class="item-card">
-            <div class="item-header">
-              <div>
-                <strong>${esc(p.permit_no)}</strong> <span class="badge badge-scan">Havina Oda</span>
-<div class="meta">Kundi la Mzigo: <strong>${esc(p.permit_type || 'Halijawekwa')}</strong></div>
-<div class="meta">Tarehe: ${esc(p.date)} | Idadi: ${p.quantity} | <strong>${st.remaining.toFixed(2)} Tani</strong></div>
-                ${p.notes ? `<div class="meta">Maelezo: ${esc(p.notes)}</div>` : ''}
-                ${p.scan_image ? `<img src="${p.scan_image}" class="scan-thumb" onclick="openImageModal('${p.scan_image}')" />` : ''}
-              </div>
-              <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
-                <select onchange="changePermitStatus('${p.id}', this.value)" style="width:auto; padding:4px; font-size:0.8rem;">
-                  <option value="scan" ${status === 'scan' ? 'selected' : ''}>Havina Oda</option>
-                  <option value="active" ${status === 'active' ? 'selected' : ''}>Kime Scan</option>
-                  <option value="completed" ${status === 'completed' ? 'selected' : ''}>Kimemalizika</option>
-                </select>
-                <button class="success sm" onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>
-                <button class="success sm" onclick="addPermitStock('${p.id}')">➕ Ongeza Stock</button>
-                <button class="danger" onclick="deletePermit('${p.id}')">Futa</button>
-              </div>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="margin-top:10px; padding:8px; background:#f5f5f5; border-radius:8px;">
-  <strong>Historia ya Stock</strong>
-  ${historyHTML}
-</div>
-          </div>
-        `;
-      }).join('');
     }
+
+    return { p, st, permitOrders, status, statusLabel, badgeClass };
+  });
+
+  const list = permitData.filter(x =>
+    filter === 'all' || x.status === filter
+  );
+
+  if (!list.length) {
+    container.innerHTML = '<p class="meta">Hakuna vibali katika orodha hii.</p>';
+    return;
+  }
+
+  container.innerHTML = list.map(x => {
+    const { p, st, permitOrders, statusLabel, badgeClass } = x;
+    const pct = st.total > 0
+      ? Math.min(100, (st.used / st.total) * 100)
+      : 0;
+
+    const orderHistoryHTML = permitOrders.length
+      ? permitOrders.map(o => `
+          <div class="meta" style="padding:8px 0; border-bottom:1px solid #ddd;">
+            <strong>${esc(o.customer_name || 'Mteja')}</strong>
+            <br>Oda: ${esc(o.order_date || '-')}
+            <br>Kiasi: ${o.quantity || 0} vipande |
+            ${Number(o.tons || 0).toFixed(2)} Tani
+            <br>Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}
+            <br>Tarehe ya kufikisha:
+            ${o.delivered_at
+              ? new Date(o.delivered_at).toLocaleString()
+              : 'Bado haijafikishwa'}
+          </div>
+        `).join('')
+      : '<div class="meta">Hakuna oda iliyotolewa kwa kibali hiki.</div>';
+
+    return `
+      <div class="item-card">
+        <div class="item-header">
+          <div>
+            <strong>${esc(p.permit_no)}</strong>
+            <span class="badge ${badgeClass}">${statusLabel}</span>
+
+            <div class="meta">
+              Kundi la Mzigo:
+              <strong>${esc(p.permit_type || 'Halijawekwa')}</strong>
+            </div>
+
+            <div class="meta">
+              Tarehe ya kuingiza: ${esc(p.date || '-')}
+              | Idadi: ${p.quantity || 0}
+              | <strong>${st.remaining.toFixed(2)} Tani</strong>
+            </div>
+
+            ${p.notes ? `<div class="meta">Maelezo: ${esc(p.notes)}</div>` : ''}
+
+            ${p.scan_image
+              ? `<img src="${p.scan_image}" class="scan-thumb"
+                  onclick="openImageModal('${p.scan_image}')" />`
+              : ''}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            ${status !== 'completed' && st.remaining > 0
+              ? `<button class="success sm"
+                  onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>`
+              : ''}
+
+            <button class="danger" onclick="deletePermit('${p.id}')">Futa</button>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+
+        <div style="margin-top:10px; padding:8px; background:#f5f5f5; border-radius:8px;">
+          <strong>Historia ya Oda na Usafirishaji</strong>
+          ${orderHistoryHTML}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 
     function renderPermitSelect() {
       const sel = document.getElementById('o-permit');
