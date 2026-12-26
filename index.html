@@ -1155,6 +1155,7 @@ async function deleteCustomer(id) {
 
   const rows = history.map((o, index) => {
     const permit = permits.find(p => p.id === o.permit_id);
+
     const signature = o.signature_data
       ? `<img class="signature" src="${o.signature_data}" alt="Sahihi ya mteja">`
       : '<span class="unsigned">Bado haijasainiwa</span>';
@@ -1175,6 +1176,7 @@ async function deleteCustomer(id) {
   }).join('');
 
   const printWindow = window.open('', '_blank');
+
   if (!printWindow) {
     return alert('Ruhusu pop-up kwenye Chrome kisha jaribu tena.');
   }
@@ -1184,16 +1186,25 @@ async function deleteCustomer(id) {
 <head>
 <meta charset="UTF-8">
 <title>${receiptNo} - AMERICAN HARDWARE</title>
+
 <style>
-  @page { size: A4; margin: 18mm; }
-  * { box-sizing: border-box; }
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
   body {
     font-family: Georgia, 'Times New Roman', serif;
     color: #111;
     background: #fff;
-    font-size: 10px;
+    font-size: 12px;
     margin: 0;
   }
+
   .receipt {
     position: relative;
     width: 100%;
@@ -1202,6 +1213,7 @@ async function deleteCustomer(id) {
     padding: 12mm 10mm;
     overflow: hidden;
   }
+
   .watermark {
     position: fixed;
     width: 105mm;
@@ -1213,45 +1225,73 @@ async function deleteCustomer(id) {
     transform: translate(-50%, -50%);
     z-index: -1;
   }
-  .content { position: relative; z-index: 1; }
+
+  .content {
+    position: relative;
+    z-index: 1;
+  }
+
   .company {
     text-align: center;
     border-bottom: 1px solid #222;
     padding-bottom: 10px;
   }
+
   h1 {
-    font-size: 21px;
+    font-size: 23px;
     letter-spacing: 2px;
     margin: 0 0 5px;
     font-weight: normal;
   }
-  .contact { line-height: 1.7; font-size: 10px; }
+
+  .contact {
+    line-height: 1.7;
+    font-size: 11px;
+  }
+
   .receipt-title {
     text-align: center;
-    font-size: 14px;
+    font-size: 15px;
     margin: 18px 0 12px;
     letter-spacing: 1px;
   }
+
   .details {
     display: flex;
     justify-content: space-between;
     line-height: 1.8;
     margin-bottom: 12px;
+    font-size: 11px;
   }
+
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 8px;
+    font-size: 10px;
   }
+
   th, td {
     border: 1px solid #777;
-    padding: 6px 4px;
+    padding: 8px 5px;
     text-align: left;
     vertical-align: middle;
   }
-  th { font-weight: bold; background: #f1f1f1; }
-  .signature { max-width: 65px; max-height: 32px; object-fit: contain; }
-  .unsigned { font-size: 7px; }
+
+  th {
+    font-weight: bold;
+    background: #f1f1f1;
+  }
+
+  .signature {
+    max-width: 75px;
+    max-height: 38px;
+    object-fit: contain;
+  }
+
+  .unsigned {
+    font-size: 9px;
+  }
+
   .totals {
     margin-top: 12px;
     border-top: 1px solid #222;
@@ -1259,26 +1299,41 @@ async function deleteCustomer(id) {
     padding: 9px 0;
     display: flex;
     justify-content: space-around;
-    font-size: 10px;
+    font-size: 11px;
   }
+
   .footer {
     text-align: center;
     margin-top: 22px;
     border-top: 1px solid #aaa;
     padding-top: 9px;
-    font-size: 9px;
+    font-size: 10px;
   }
+
   @media print {
-    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    body {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
   }
 </style>
 </head>
+
 <body>
+
 <div class="receipt">
-  <img class="watermark" src="https://fundifix.github.io/meneja-mizigo/american-hardware-seal.png">
+
+  <img
+    class="watermark"
+    src="https://fundifix.github.io/meneja-mizigo/american-hardware-seal.png"
+    alt="AMERICAN HARDWARE Seal"
+  >
+
   <div class="content">
+
     <div class="company">
       <h1>AMERICAN HARDWARE</h1>
+
       <div class="contact">
         Dar es Salaam - Tegeta - Wazo<br>
         TIN: 115874632<br>
@@ -1287,13 +1342,16 @@ async function deleteCustomer(id) {
       </div>
     </div>
 
-    <div class="receipt-title">RISITI YA ODA ZA MTEJA</div>
+    <div class="receipt-title">
+      RISITI YA ODA ZA MTEJA
+    </div>
 
     <div class="details">
       <div>
         <strong>Mteja:</strong> ${escHtml(customer.name)}<br>
         <strong>Simu:</strong> ${escHtml(customer.phone || '-')}
       </div>
+
       <div>
         <strong>Namba ya Risiti:</strong> ${receiptNo}<br>
         <strong>Tarehe:</strong> ${new Date().toLocaleDateString('en-GB')}
@@ -1303,11 +1361,21 @@ async function deleteCustomer(id) {
     <table>
       <thead>
         <tr>
-          <th>#</th><th>Tarehe</th><th>Kibali</th><th>Aina</th>
-          <th>Vipande</th><th>Tani</th><th>Eneo</th><th>Hali</th><th>Sahihi</th>
+          <th>#</th>
+          <th>Tarehe</th>
+          <th>Kibali</th>
+          <th>Aina</th>
+          <th>Vipande</th>
+          <th>Tani</th>
+          <th>Eneo</th>
+          <th>Hali</th>
+          <th>Sahihi</th>
         </tr>
       </thead>
-      <tbody>${rows}</tbody>
+
+      <tbody>
+        ${rows}
+      </tbody>
     </table>
 
     <div class="totals">
@@ -1319,8 +1387,10 @@ async function deleteCustomer(id) {
     <div class="footer">
       Asante kwa kufanya biashara na AMERICAN HARDWARE.
     </div>
+
   </div>
 </div>
+
 <script>
   window.onload = function() {
     setTimeout(function() {
@@ -1328,11 +1398,12 @@ async function deleteCustomer(id) {
     }, 700);
   };
 <\/script>
+
 </body>
 </html>`);
 
   printWindow.document.close();
-          }
+    }
 
     document.getElementById('order-form').addEventListener('submit', async (e) => {
       e.preventDefault();
