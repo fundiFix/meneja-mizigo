@@ -1102,6 +1102,237 @@ async function deleteCustomer(id) {
     function closeCustomerHistory() {
       document.getElementById('customer-history-card').classList.add('hidden');
     }
+    async function downloadCustomerReceipt(customerId) {
+  const customer = customers.find(c => c.id === customerId);
+  if (!customer) return alert('Mteja hajapatikana.');
+
+  const history = orders.filter(o =>
+    o.customer_id === customerId ||
+    (!o.customer_id &&
+      normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name))
+  );
+
+  if (!history.length) return alert('Mteja hana oda za kutengeneza risiti.');
+
+  if (!useCloud) {
+    return alert('Tafadhali unganisha mfumo na Cloud ili kupata namba rasmi ya risiti.');
+  }
+
+  const orderIds = history
+    .map(o => o.id)
+    .filter(Boolean)
+    .sort();
+
+  if (orderIds.length !== history.length) {
+    return alert('Baadhi ya oda hazina ID. Hatuwezi kutengeneza risiti salama.');
+  }
+
+  const { data, error } = await sb.rpc('get_or_create_ah_receipt', {
+    p_customer_id: customerId,
+    p_order_ids: orderIds
+  });
+
+  if (error) return alert('Imeshindikana kupata risiti: ' + error.message);
+
+  const receipt = Array.isArray(data) ? data[0] : data;
+  if (!receipt || receipt.receipt_no == null) {
+    return alert('Namba ya risiti haikupatikana.');
+  }
+
+  const receiptNo = 'AH/OD/' + String(receipt.receipt_no).padStart(5, '0');
+
+  const escHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+
+  const totalOrders = history.length;
+  const totalPieces = history.reduce((sum, o) => sum + Number(o.quantity || 0), 0);
+  const totalTons = history.reduce((sum, o) => sum + Number(o.tons || 0), 0);
+
+  const rows = history.map((o, index) => {
+    const permit = permits.find(p => p.id === o.permit_id);
+    const signature = o.signature_data
+      ? `<img class="signature" src="${o.signature_data}" alt="Sahihi ya mteja">`
+      : '<span class="unsigned">Bado haijasainiwa</span>';
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escHtml(o.order_date)}</td>
+        <td>${escHtml(permit ? permit.permit_no : 'N/A')}</td>
+        <td>${escHtml(permit ? permit.permit_type || '-' : '-')}</td>
+        <td>${escHtml(o.quantity)}</td>
+        <td>${Number(o.tons || 0).toFixed(2)}</td>
+        <td>${escHtml(o.destination || '-')}</td>
+        <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
+        <td>${signature}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    return alert('Ruhusu pop-up kwenye Chrome kisha jaribu tena.');
+  }
+
+  printWindow.document.write(`<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<title>${receiptNo} - AMERICAN HARDWARE</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #111;
+    background: #fff;
+    font-size: 10px;
+    margin: 0;
+  }
+  .receipt {
+    position: relative;
+    width: 100%;
+    max-width: 175mm;
+    margin: 0 auto;
+    padding: 12mm 10mm;
+    overflow: hidden;
+  }
+  .watermark {
+    position: fixed;
+    width: 105mm;
+    height: 105mm;
+    object-fit: contain;
+    opacity: 0.055;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+  }
+  .content { position: relative; z-index: 1; }
+  .company {
+    text-align: center;
+    border-bottom: 1px solid #222;
+    padding-bottom: 10px;
+  }
+  h1 {
+    font-size: 21px;
+    letter-spacing: 2px;
+    margin: 0 0 5px;
+    font-weight: normal;
+  }
+  .contact { line-height: 1.7; font-size: 10px; }
+  .receipt-title {
+    text-align: center;
+    font-size: 14px;
+    margin: 18px 0 12px;
+    letter-spacing: 1px;
+  }
+  .details {
+    display: flex;
+    justify-content: space-between;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8px;
+  }
+  th, td {
+    border: 1px solid #777;
+    padding: 6px 4px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th { font-weight: bold; background: #f1f1f1; }
+  .signature { max-width: 65px; max-height: 32px; object-fit: contain; }
+  .unsigned { font-size: 7px; }
+  .totals {
+    margin-top: 12px;
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    padding: 9px 0;
+    display: flex;
+    justify-content: space-around;
+    font-size: 10px;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 22px;
+    border-top: 1px solid #aaa;
+    padding-top: 9px;
+    font-size: 9px;
+  }
+  @media print {
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="receipt">
+  <img class="watermark" src="https://fundifix.github.io/meneja-mizigo/american-hardware-seal.png">
+  <div class="content">
+    <div class="company">
+      <h1>AMERICAN HARDWARE</h1>
+      <div class="contact">
+        Dar es Salaam - Tegeta - Wazo<br>
+        TIN: 115874632<br>
+        Call 📱 &amp; Whatsapp: Manager 0698582919<br>
+        Email 📨 americanhardware255@gmail.com
+      </div>
+    </div>
+
+    <div class="receipt-title">RISITI YA ODA ZA MTEJA</div>
+
+    <div class="details">
+      <div>
+        <strong>Mteja:</strong> ${escHtml(customer.name)}<br>
+        <strong>Simu:</strong> ${escHtml(customer.phone || '-')}
+      </div>
+      <div>
+        <strong>Namba ya Risiti:</strong> ${receiptNo}<br>
+        <strong>Tarehe:</strong> ${new Date().toLocaleDateString('en-GB')}
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Tarehe</th><th>Kibali</th><th>Aina</th>
+          <th>Vipande</th><th>Tani</th><th>Eneo</th><th>Hali</th><th>Sahihi</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <div class="totals">
+      <span>Jumla ya Oda: <strong>${totalOrders}</strong></span>
+      <span>Vipande: <strong>${totalPieces}</strong></span>
+      <span>Tani: <strong>${totalTons.toFixed(2)}</strong></span>
+    </div>
+
+    <div class="footer">
+      Asante kwa kufanya biashara na AMERICAN HARDWARE.
+    </div>
+  </div>
+</div>
+<script>
+  window.onload = function() {
+    setTimeout(function() {
+      window.print();
+    }, 700);
+  };
+<\/script>
+</body>
+</html>`);
+
+  printWindow.document.close();
+          }
 
     document.getElementById('order-form').addEventListener('submit', async (e) => {
       e.preventDefault();
