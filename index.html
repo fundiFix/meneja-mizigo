@@ -1170,8 +1170,8 @@ async function downloadCustomerReceipt(customerId) {
     const permit = permits.find(p => p.id === o.permit_id);
 
     const signature = o.signature_data
-      ? `<img class="signature" src="${o.signature_data}" alt="Sahihi ya mteja">`
-      : '<span class="unsigned">Bado haijasainiwa</span>';
+  ? `<img class="signature" src="${o.signature_data}" alt="Sahihi ya mteja">`
+  : '';
 
     return `
       <tr>
