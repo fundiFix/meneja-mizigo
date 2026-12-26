@@ -1102,7 +1102,8 @@ async function deleteCustomer(id) {
     function closeCustomerHistory() {
       document.getElementById('customer-history-card').classList.add('hidden');
     }
-    async function downloadCustomerReceipt(customerId) {
+    
+async function downloadCustomerReceipt(customerId) {
   const customer = customers.find(c => c.id === customerId);
   if (!customer) return alert('Mteja hajapatikana.');
 
@@ -1112,7 +1113,9 @@ async function deleteCustomer(id) {
       normalizeCustomerName(o.customer_name) === normalizeCustomerName(customer.name))
   );
 
-  if (!history.length) return alert('Mteja hana oda za kutengeneza risiti.');
+  if (!history.length) {
+    return alert('Mteja hana oda za kutengeneza risiti.');
+  }
 
   if (!useCloud) {
     return alert('Tafadhali unganisha mfumo na Cloud ili kupata namba rasmi ya risiti.');
@@ -1132,14 +1135,18 @@ async function deleteCustomer(id) {
     p_order_ids: orderIds
   });
 
-  if (error) return alert('Imeshindikana kupata risiti: ' + error.message);
+  if (error) {
+    return alert('Imeshindikana kupata risiti: ' + error.message);
+  }
 
   const receipt = Array.isArray(data) ? data[0] : data;
+
   if (!receipt || receipt.receipt_no == null) {
     return alert('Namba ya risiti haikupatikana.');
   }
 
-  const receiptNo = 'AH/OD/' + String(receipt.receipt_no).padStart(5, '0');
+  const receiptNo =
+    'AH/OD/' + String(receipt.receipt_no).padStart(5, '0');
 
   const escHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;',
@@ -1150,8 +1157,14 @@ async function deleteCustomer(id) {
   }[ch]));
 
   const totalOrders = history.length;
-  const totalPieces = history.reduce((sum, o) => sum + Number(o.quantity || 0), 0);
-  const totalTons = history.reduce((sum, o) => sum + Number(o.tons || 0), 0);
+
+  const totalPieces = history.reduce(
+    (sum, o) => sum + Number(o.quantity || 0), 0
+  );
+
+  const totalTons = history.reduce(
+    (sum, o) => sum + Number(o.tons || 0), 0
+  );
 
   const rows = history.map((o, index) => {
     const permit = permits.find(p => p.id === o.permit_id);
@@ -1189,8 +1202,8 @@ async function deleteCustomer(id) {
 
 <style>
   @page {
-    size: A4;
-    margin: 18mm;
+    size: A4 portrait;
+    margin: 10mm;
   }
 
   * {
@@ -1201,23 +1214,22 @@ async function deleteCustomer(id) {
     font-family: Georgia, 'Times New Roman', serif;
     color: #111;
     background: #fff;
-    font-size: 12px;
+    font-size: 13px;
     margin: 0;
   }
 
   .receipt {
     position: relative;
     width: 100%;
-    max-width: 175mm;
+    max-width: 190mm;
     margin: 0 auto;
-    padding: 12mm 10mm;
-    overflow: hidden;
+    padding: 5mm 2mm;
   }
 
   .watermark {
     position: fixed;
-    width: 105mm;
-    height: 105mm;
+    width: 95mm;
+    height: 95mm;
     object-fit: contain;
     opacity: 0.055;
     top: 50%;
@@ -1234,47 +1246,52 @@ async function deleteCustomer(id) {
   .company {
     text-align: center;
     border-bottom: 1px solid #222;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
   }
 
   h1 {
-    font-size: 23px;
+    font-size: 22px;
     letter-spacing: 2px;
     margin: 0 0 5px;
     font-weight: normal;
   }
 
   .contact {
-    line-height: 1.7;
-    font-size: 11px;
+    line-height: 1.5;
+    font-size: 13px;
   }
 
   .receipt-title {
     text-align: center;
-    font-size: 15px;
-    margin: 18px 0 12px;
+    font-size: 16px;
+    margin: 12px 0 10px;
     letter-spacing: 1px;
+    font-weight: bold;
   }
 
   .details {
     display: flex;
     justify-content: space-between;
-    line-height: 1.8;
-    margin-bottom: 12px;
-    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    font-size: 13px;
+    gap: 10px;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 10px;
+    table-layout: fixed;
+    font-size: 12px;
+    margin-top: 8px;
   }
 
   th, td {
     border: 1px solid #777;
-    padding: 8px 5px;
+    padding: 5px 3px;
     text-align: left;
     vertical-align: middle;
+    overflow-wrap: anywhere;
   }
 
   th {
@@ -1283,31 +1300,37 @@ async function deleteCustomer(id) {
   }
 
   .signature {
-    max-width: 75px;
-    max-height: 38px;
+    max-width: 65px;
+    max-height: 35px;
     object-fit: contain;
   }
 
   .unsigned {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .totals {
-    margin-top: 12px;
+    margin-top: 10px;
     border-top: 1px solid #222;
     border-bottom: 1px solid #222;
     padding: 9px 0;
     display: flex;
     justify-content: space-around;
-    font-size: 11px;
+    gap: 8px;
+    font-size: 14px;
   }
 
   .footer {
     text-align: center;
-    margin-top: 22px;
+    margin-top: 15px;
     border-top: 1px solid #aaa;
-    padding-top: 9px;
-    font-size: 10px;
+    padding-top: 8px;
+    font-size: 12px;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   @media print {
@@ -1403,7 +1426,8 @@ async function deleteCustomer(id) {
 </html>`);
 
   printWindow.document.close();
-    }
+}
+
 
     document.getElementById('order-form').addEventListener('submit', async (e) => {
       e.preventDefault();
