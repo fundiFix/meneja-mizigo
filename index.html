@@ -856,16 +856,16 @@ status: 'scan',
     document.getElementById('permit-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const row = {
-        permit_no: document.getElementById('p-no').value.trim(),
-        permit_type: document.getElementById('p-type').value,
-        scan_code: document.getElementById('p-scan-code').value.trim() || document.getElementById('p-no').value.trim(),
-        status: document.getElementById('p-status').value,
-        quantity: Number(document.getElementById('p-qty').value),
-        total_tons: Number(document.getElementById('p-tons').value),
-        date: document.getElementById('p-date').value,
-        notes: document.getElementById('p-notes').value.trim(),
-        scan_image: pendingPermitImg
-      };
+  permit_no: document.getElementById('p-no').value.trim(),
+  permit_type: document.getElementById('p-no').value.trim().toUpperCase().includes('EXTRA') ? 'EXTRA' : 'PLUS',
+  scan_code: document.getElementById('p-scan-code').value.trim() || document.getElementById('p-no').value.trim(),
+  status: 'scan',
+  quantity: Number(document.getElementById('p-qty').value),
+  total_tons: Number(document.getElementById('p-tons').value),
+  date: document.getElementById('p-date').value,
+  notes: document.getElementById('p-notes').value.trim(),
+  scan_image: pendingPermitImg
+};
 
       await insertPermitRow(row);
       e.target.reset();
