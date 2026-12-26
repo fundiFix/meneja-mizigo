@@ -1285,20 +1285,32 @@ function renderPermits() {
 
 
     function renderPermitSelect() {
-      const sel = document.getElementById('o-permit');
-      if (!permits.length) {
-        sel.innerHTML = '<option value="">-- Tengeneza au Scan Kibali Kwanza --</option>';
-        return;
-      }
-      const sorted = [...permits].sort((a, b) => {
-        const rank = { scan: 0, active: 1, completed: 2 };
-        return (rank[a.status || 'scan'] ?? 1) - (rank[b.status || 'scan'] ?? 1);
-      });
-      sel.innerHTML = sorted.map(p => {
-        const st = getPermitStats(p);
-        const tag = (p.status || 'scan') === 'scan' ? '[Havina Oda]' : (p.status === 'completed' ? '[Imeisha]' : '[Kime Scan]');
-        return `<option value="${p.id}">${esc(p.permit_no)} [${esc(p.permit_type || 'Halijawekwa')}] ${tag} - Baki: ${st.remaining.toFixed(2)} Tani</option>`;
-      }).join('');
+  const sel = document.getElementById('o-permit');
+
+  // Chagua vibali vyenye salio la tani zaidi ya sifuri
+  const available = permits.filter(p => {
+    const st = getPermitStats(p);
+    return st.remaining > 0;
+  });
+
+  if (!available.length) {
+    sel.innerHTML = '<option value="">-- Hakuna Kibali chenye Salio --</option>';
+    return;
+  }
+
+  const sorted = [...available].sort((a, b) => {
+    const rank = { scan: 0, active: 1, completed: 2 };
+    return (rank[a.status || 'scan'] ?? 1) - (rank[b.status || 'scan'] ?? 1);
+  });
+
+  sel.innerHTML = sorted.map(p => {
+    const st = getPermitStats(p);
+    const tag = (p.status || 'scan') === 'scan'
+      ? '[Havina Oda]'
+      : (p.status === 'completed' ? '[Imeisha]' : '[Kina Oda]');
+
+    return `<option value="${p.id}">${esc(p.permit_no)} [${esc(p.permit_type || 'Halijawekwa')}] ${tag} - Baki: ${st.remaining.toFixed(2)} Tani</option>`;
+  }).join('');
     }
 
     function renderOrders() {
