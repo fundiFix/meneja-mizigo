@@ -1478,7 +1478,11 @@ function renderPermits() {
           <tr>
             <td>${esc(o.order_date)}</td>
             <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></td>
-            <td>${esc(p ? p.permit_no : 'N/A')}</td>
+            <td>
+  ${esc(p ? p.permit_no : 'N/A')}
+  <br>
+  <strong>${esc(p ? (p.permit_type || 'Halijawekwa') : '-')}</strong>
+</td>
             <td>${o.quantity}</td>
             <td><strong>${o.tons}</strong></td>
             <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
