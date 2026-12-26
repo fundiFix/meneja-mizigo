@@ -221,7 +221,7 @@
                 </select>
               </div>
               <div>
-                <label>Idadi (Safari / Vipande) *</label>
+                <label>Idadi / Mifuko *</label>
                 <input type="number" id="p-qty" required min="1" step="any" value="1" />
               </div>
               <div>
@@ -595,7 +595,7 @@ if (hRes.error) {
   const permit = permits.find(p => p.id === id);
   if (!permit) return alert('Kibali hakijapatikana.');
 
-  const qtyText = prompt('Ingiza idadi ya vipande vilivyoongezwa:');
+  const qtyText = prompt('Ingiza idadi/mifuko iliyoongezwa:');
   if (qtyText === null) return;
   const quantity = Number(qtyText);
 
@@ -1388,7 +1388,7 @@ async function downloadCustomerReceipt(customerId) {
           <th>Tarehe</th>
           <th>Kibali</th>
           <th>Aina</th>
-          <th>Vipande</th>
+          <th>Idadi/Mifuko</th>
           <th>Tani</th>
           <th>Eneo</th>
           <th>Hali</th>
@@ -1403,7 +1403,7 @@ async function downloadCustomerReceipt(customerId) {
 
     <div class="totals">
       <span>Jumla ya Oda: <strong>${totalOrders}</strong></span>
-      <span>Vipande: <strong>${totalPieces}</strong></span>
+      <span>Idadi/Mifuko: <strong>${totalPieces}</strong></span>
       <span>Tani: <strong>${totalTons.toFixed(2)}</strong></span>
     </div>
 
@@ -1584,7 +1584,7 @@ function renderPermits() {
           <div class="meta" style="padding:8px 0; border-bottom:1px solid #ddd;">
             <strong>${esc(o.customer_name || 'Mteja')}</strong>
             <br>Oda: ${esc(o.order_date || '-')}
-            <br>Kiasi: ${o.quantity || 0} vipande |
+            <br>Kiasi: ${o.quantity || 0} idadi/mifuko |
             ${Number(o.tons || 0).toFixed(2)} Tani
             <br>Hali: ${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}
             <br>Tarehe ya kufikisha:
