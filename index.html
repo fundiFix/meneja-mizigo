@@ -1341,10 +1341,32 @@ return `
   }
 
   .signature {
-    max-width: 65px;
-    max-height: 35px;
-    object-fit: contain;
-  }
+  display: block;
+  max-width: 65px;
+  max-height: 35px;
+  object-fit: contain;
+  margin-top: 5px;
+}
+
+.receiver-info {
+  font-size: 10px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.receiver-options {
+  font-size: 10px;
+  line-height: 1.8;
+  min-width: 145px;
+}
+
+.receiver-options div {
+  white-space: nowrap;
+}
+
+td:last-child {
+  min-width: 150px;
+}
 
   .unsigned {
     font-size: 10px;
