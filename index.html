@@ -1795,37 +1795,60 @@ function renderPermits() {
     }
 
     async function saveSignature() {
-      if (!hasSigned) return alert('Tafadhali mteja aweke sahihi kwanza.');
-      const sigData = canvas.toDataURL('image/png');
-      const now = new Date().toISOString();
-
-      if (useCloud) {
-  const { data, error } = await sb.from('mizigo_orders')
-    .update({
-      status: 'delivered',
-      signature_data: sigData,
-      delivered_at: now
-    })
-    .eq('id', activeOrderId)
-    .select()
-    .single();
-
-  if (error) return alert('Hitilafu: ' + error.message);
-
-  const idx = orders.findIndex(o => o.id === activeOrderId);
-  if (idx > -1) Object.assign(orders[idx], data);
-} else {
-  const idx = orders.findIndex(o => o.id === activeOrderId);
-  if (idx > -1) {
-    orders[idx].status = 'delivered';
-    orders[idx].signature_data = sigData;
-    orders[idx].delivered_at = now;
+  if (!hasSigned) {
+    return alert('Tafadhali aliyepokea aweke sahihi kwanza.');
   }
-      }
-      if (!useCloud) saveLocal();
-      closeSigModal();
-      renderAll();
+
+  const receivedBy = document.querySelector(
+    'input[name="received-by"]:checked'
+  )?.value;
+
+  const receiverName = document.getElementById('receiver-name').value.trim();
+
+  if (!receivedBy) {
+    return alert('Chagua aliyepokea mzigo.');
+  }
+
+  if (!receiverName) {
+    return alert('Ingiza jina la aliyepokea mzigo.');
+  }
+
+  const sigData = canvas.toDataURL('image/png');
+  const now = new Date().toISOString();
+
+  const receiptData = {
+    status: 'delivered',
+    signature_data: sigData,
+    delivered_at: now,
+    received_by: receivedBy,
+    receiver_name: receiverName
+  };
+
+  if (useCloud) {
+    const { data, error } = await sb.from('mizigo_orders')
+      .update(receiptData)
+      .eq('id', activeOrderId)
+      .select()
+      .single();
+
+    if (error) return alert('Hitilafu: ' + error.message);
+
+    const idx = orders.findIndex(o => o.id === activeOrderId);
+    if (idx > -1) Object.assign(orders[idx], data);
+
+  } else {
+    const idx = orders.findIndex(o => o.id === activeOrderId);
+
+    if (idx > -1) {
+      Object.assign(orders[idx], receiptData);
     }
+  }
+
+  if (!useCloud) saveLocal();
+
+  closeSigModal();
+  renderAll();
+}
 
     function getFilteredReportOrders() {
       const from = document.getElementById('rep-from').value;
