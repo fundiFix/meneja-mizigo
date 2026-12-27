@@ -1933,7 +1933,17 @@ function renderPermits() {
             <td>${o.quantity}</td>
             <td><strong>${o.tons}</strong></td>
             <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
-            <td>${o.signature_data ? `<img src="${o.signature_data}" style="max-height:35px;" />` : '-'}</td>
+<td>
+  ${o.signature_data
+    ? `<strong>${esc(o.received_by || '')}</strong><br>
+       ${esc(o.receiver_name || '')}`
+    : 'Haijasainiwa'}
+</td>
+<td>
+  ${o.signature_data
+    ? `<img src="${o.signature_data}" style="max-height:35px;" />`
+    : ''}
+</td>
           </tr>
         `;
       }).join('');
