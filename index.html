@@ -380,8 +380,32 @@
     <div class="modal">
       <h3>Thibitisha Kupokea Mzigo</h3>
       <p id="sig-order-info" class="meta"></p>
-      <label>Mteja aweke sahihi hapa chini:</label>
-      <canvas id="sig-canvas" width="360" height="180"></canvas>
+      <label>Aliyepokea mzigo:</label>
+
+<div style="display:flex; gap:18px; margin:10px 0;">
+  <label>
+    <input type="radio" name="received-by"
+      value="Mteja" checked>
+    Mteja
+  </label>
+
+  <label>
+    <input type="radio" name="received-by"
+      value="Msaidizi">
+    Msaidizi
+  </label>
+</div>
+
+<label>Jina la aliyepokea:</label>
+<input
+  type="text"
+  id="receiver-name"
+  placeholder="Ingiza jina la aliyepokea"
+  style="width:100%; margin-bottom:12px;"
+>
+
+<label>Weka sahihi hapa chini:</label>
+<canvas id="sig-canvas" width="360" height="180"></canvas>
       <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 12px;">
         <button type="button" class="outline" onclick="clearCanvas()">Futa</button>
         <div style="display: flex; gap: 8px;">
