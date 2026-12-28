@@ -1171,7 +1171,20 @@ async function downloadCustomerReceipt(customerId) {
   }
 
   const receiptNo =
-    'AH/OD/' + String(receipt.receipt_no).padStart(5, '0');
+  'AH/OD/' + String(receipt.receipt_no).padStart(5, '0');
+
+const { data: receiptDetails, error: receiptError } = await sb
+  .from('mizigo_receipts')
+  .select('public_token')
+  .eq('id', receipt.receipt_id)
+  .single();
+
+if (receiptError || !receiptDetails?.public_token) {
+  return alert('Token ya QR Code haikupatikana: ' +
+    (receiptError?.message || 'Hakuna token.'));
+}
+
+const receiptToken = receiptDetails.public_token;
 
   const escHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;',
