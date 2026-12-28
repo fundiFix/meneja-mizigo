@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uthibitisho wa Risiti - AMERICAN HARDWARE</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f4f6;
+      color: #222;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 20px auto;
+      background: white;
+      padding: 24px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 23px;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 17px;
+      margin-top: 25px;
+    }
+
+    .status {
+      text-align: center;
+      padding: 12px;
+      margin: 20px 0;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+
+    .valid {
+      background: #e7f6eb;
+      color: #176b32;
+    }
+
+    .invalid {
+      background: #fde8e8;
+      color: #a51d1d;
+    }
+
+    .details {
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px 5px;
+      text-align: left;
+    }
+
+    th { background: #eee; }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 12px;
+      color: #555;
+    }
+
+    @media (max-width: 500px) {
+      .container { padding: 12px; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 3px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>AMERICAN HARDWARE</h1>
+    <p style="text-align:center">Dar es Salaam - Tegeta - Wazo</p>
+
+    <h2>UTHIBITISHO WA RISITI</h2>
+
+    <div id="result" class="status">
+      Inatafuta taarifa za risiti...
+    </div>
+
+    <div id="receipt"></div>
+
+    <div class="footer">
+      Mfumo wa uthibitishaji wa risiti wa AMERICAN HARDWARE.
+      <br>
+      Risiti hii imehakikiwa kupitia mfumo wa ROK MZIGO MENEJA.
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL =
+      'https://douuhqcxmuneomjjthbx.supabase.co';
+
+    const SUPABASE_KEY =
+      'sb_publishable_Jk5BT7AJMOWbPRLRdxemRA_z6Yypekl';
+
+    const sb = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    function safe(value) {
+      return String(value ?? '-').replace(
+        /[&<>"']/g,
+        char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        })[char]
+      );
+    }
+
+    async function verifyReceipt() {
+      const result = document.getElementById('result');
+      const receiptBox = document.getElementById('receipt');
+
+      const token = new URLSearchParams(
+        window.location.search
+      ).get('token');
+
+      if (!token) {
+        result.className = 'status invalid';
+        result.textContent = 'QR haina token ya uthibitishaji.';
+        return;
+      }
+
+      const { data, error } = await sb.rpc(
+        'verify_ah_receipt',
+        { p_token: token }
+      );
+
+      if (error || !data || data.valid !== true) {
+        result.className = 'status invalid';
+        result.textContent = 'RISITI HAIJATHIBITISHWA. Haijapatikana au token si sahihi.';
+        return;
+      }
+
+      result.className = 'status valid';
+      result.textContent = '✓ RISITI HALALI - IMETHIBITISHWA';
+
+      const date = data.created_at
+        ? new Date(data.created_at).toLocaleDateString('sw-TZ')
+        : '-';
+
+      const orders = Array.isArray(data.orders)
+        ? data.orders
+        : [];
+
+      const rows = orders.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${safe(o.order_date)}</td>
+          <td>${safe(o.permit_no)}</td>
+          <td>${safe(o.permit_type)}</td>
+          <td>${safe(o.quantity)}</td>
+          <td>${Number(o.tons || 0).toFixed(2)}</td>
+          <td>${safe(o.destination)}</td>
+          <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
+        </tr>
+      `).join('');
+
+      receiptBox.innerHTML = `
+        <div class="details">
+          <strong>Namba ya risiti:</strong>
+          ${safe(data.receipt_no)}
+          <br>
+          <strong>Tarehe ya kutolewa:</strong>
+          ${safe(date)}
+          <br>
+          <strong>Idadi ya oda:</strong>
+          ${orders.length}
+        </div>
+
+        <h2>TAARIFA ZA ODA</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tarehe</th>
+              <th>Kibali</th>
+              <th>Aina</th>
+              <th>Idadi</th>
+              <th>Tani</th>
+              <th>Destination</th>
+              <th>Hali</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || '<tr><td colspan="8">Hakuna oda.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    verifyReceipt();
+  </script>
+</body>
+</html>
