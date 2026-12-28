@@ -4,48 +4,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uthibitisho wa Risiti - AMERICAN HARDWARE</title>
+  <title>Risiti - AMERICAN HARDWARE</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 15px;
+      padding: 12px;
       background: #f3f4f6;
       color: #222;
       font-family: Georgia, "Times New Roman", serif;
+      font-size: 12px;
     }
 
     .container {
       max-width: 750px;
-      margin: 15px auto;
+      margin: 10px auto;
+      padding: 18px;
       background: white;
-      padding: 24px;
       border: 1px solid #ddd;
-      border-radius: 8px;
+      border-radius: 7px;
     }
 
     h1 {
       text-align: center;
-      font-size: 23px;
-      letter-spacing: 2px;
+      font-size: 21px;
+      letter-spacing: 1.5px;
+      margin: 5px 0;
+      font-weight: normal;
     }
 
     h2 {
       text-align: center;
-      font-size: 17px;
-      margin-top: 25px;
+      font-size: 15px;
+      font-weight: normal;
+      margin: 18px 0 12px;
+    }
+
+    .company {
+      text-align: center;
+      border-bottom: 1px solid #aaa;
+      padding-bottom: 10px;
     }
 
     .status {
       text-align: center;
-      padding: 12px;
-      margin: 20px 0;
+      padding: 10px;
+      margin: 15px 0;
       border-radius: 5px;
       font-weight: bold;
     }
@@ -63,181 +71,216 @@
     .details {
       line-height: 1.9;
       overflow-wrap: anywhere;
-      margin-bottom: 15px;
     }
 
     .table-wrapper {
       width: 100%;
       overflow-x: auto;
-      margin-top: 15px;
-      border: 1px solid #ddd;
+      margin-top: 10px;
     }
 
     table {
       width: 100%;
-      min-width: 700px;
+      min-width: 620px;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 11px;
     }
 
     th, td {
-      border: 1px solid #aaa;
-      padding: 8px 5px;
+      border: 1px solid #bbb;
+      padding: 6px 4px;
       text-align: left;
-      white-space: nowrap;
+      vertical-align: top;
     }
 
     th {
       background: #eee;
+      font-weight: normal;
+    }
+
+    .receiver {
+      border-top: 1px solid #ddd;
+      padding-top: 6px;
+      margin-top: 5px;
+      line-height: 1.6;
+      font-size: 11px;
+    }
+
+    .signature {
+      display: block;
+      max-width: 90px;
+      max-height: 40px;
+      object-fit: contain;
+      margin-top: 3px;
+    }
+
+    .unsigned {
+      color: #777;
+      font-size: 10px;
     }
 
     .totals {
-      margin-top: 15px;
-      padding: 13px;
+      margin-top: 12px;
+      padding: 10px 0;
       border-top: 1px solid #333;
       border-bottom: 1px solid #333;
       display: flex;
-      justify-content: space-around;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      line-height: 1.7;
-      font-size: 14px;
+      gap: 8px;
+      font-size: 11px;
     }
 
     .footer {
       text-align: center;
-      margin-top: 25px;
-      font-size: 12px;
-      color: #555;
-      line-height: 1.6;
+      margin-top: 20px;
+      padding-top: 9px;
+      border-top: 1px solid #ddd;
+      color: #666;
+      font-size: 10px;
+      line-height: 1.7;
     }
 
-    @media (max-width: 500px) {
-      body {
-        padding: 8px;
-      }
+    .footer strong {
+      color: #333;
+      font-weight: normal;
+    }
 
+    @media(max-width: 500px) {
+      body { padding: 6px; }
+      .container { padding: 12px; }
+      .totals { justify-content: flex-start; }
+    }
+
+    @media print {
+      body { background: white; }
       .container {
-        padding: 12px;
-        margin: 8px auto;
-      }
-
-      h1 {
-        font-size: 21px;
-      }
-
-      .totals {
-        justify-content: flex-start;
-        flex-direction: column;
+        border: none;
+        margin: 0;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
+<div class="container">
 
+  <div class="company">
     <h1>AMERICAN HARDWARE</h1>
-
-    <p style="text-align:center">
-      Dar es Salaam - Tegeta - Wazo
-    </p>
-
-    <h2>UTHIBITISHO WA RISITI</h2>
-
-    <div id="result" class="status">
-      Inatafuta taarifa za risiti...
-    </div>
-
-    <div id="receipt"></div>
-
-    <div class="footer">
-      Mfumo wa uthibitishaji wa risiti wa AMERICAN HARDWARE.
-      <br>
-      Risiti hii imehakikiwa kupitia mfumo wa ROK MZIGO MENEJA.
-    </div>
-
+    <div>Dar es Salaam - Tegeta - Wazo</div>
+    <h2>RISITI YA ODA ZA MTEJA</h2>
   </div>
 
-  <script>
-    const SUPABASE_URL =
-      'https://douuhqcxmuneomjjthbx.supabase.co';
+  <div id="result" class="status">
+    Inatafuta taarifa za risiti...
+  </div>
 
-    const SUPABASE_KEY =
-      'sb_publishable_Jk5BT7AJMOWbPRLRdxemRA_z6Yypekl';
+  <div id="receipt"></div>
 
-    const sb = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
+  <div class="footer">
+    Mfumo wa risiti wa AMERICAN HARDWARE.
+    <br>
+    Imetengenezwa na <strong>ROK SMART TECH</strong>
+    <br>
+    © 2026 ROK SMART TECH. Haki zote zimehifadhiwa.
+    <br>
+    <strong>roksmarttech@gmail.com</strong>
+  </div>
+
+</div>
+
+<script>
+  const SUPABASE_URL =
+    'https://douuhqcxmuneomjjthbx.supabase.co';
+
+  const SUPABASE_KEY =
+    'sb_publishable_Jk5BT7AJMOWbPRLRdxemRA_z6Yypekl';
+
+  const sb = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  function safe(value) {
+    return String(value ?? '-').replace(
+      /[&<>"']/g,
+      ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[ch])
     );
+  }
 
-    function safe(value) {
-      return String(value ?? '-').replace(
-        /[&<>"']/g,
-        char => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#039;'
-        })[char]
-      );
+  async function verifyReceipt() {
+    const result = document.getElementById('result');
+    const receiptBox = document.getElementById('receipt');
+
+    const token = new URLSearchParams(
+      window.location.search
+    ).get('token');
+
+    if (!token) {
+      result.className = 'status invalid';
+      result.textContent =
+        'QR haina token ya uthibitishaji.';
+      return;
     }
 
-    async function verifyReceipt() {
-      const result = document.getElementById('result');
-      const receiptBox = document.getElementById('receipt');
+    const { data, error } = await sb.rpc(
+      'verify_ah_receipt',
+      { p_token: token }
+    );
 
-      const token = new URLSearchParams(
-        window.location.search
-      ).get('token');
-
-      if (!token) {
-        result.className = 'status invalid';
-        result.textContent =
-          'QR haina token ya uthibitishaji.';
-        return;
-      }
-
-      const { data, error } = await sb.rpc(
-        'verify_ah_receipt',
-        { p_token: token }
-      );
-
-      if (error || !data || data.valid !== true) {
-        result.className = 'status invalid';
-        result.textContent =
-          'RISITI HAIJATHIBITISHWA. Haijapatikana au token si sahihi.';
-        return;
-      }
-
-      result.className = 'status valid';
+    if (error || !data || data.valid !== true) {
+      result.className = 'status invalid';
       result.textContent =
-        '✓ RISITI HALALI - IMETHIBITISHWA';
+        'RISITI HAIJATHIBITISHWA.';
+      return;
+    }
 
-      const date = data.created_at
-        ? new Date(data.created_at).toLocaleDateString('en-GB')
-        : '-';
+    result.className = 'status valid';
+    result.textContent =
+      '✓ RISITI HALALI - IMETHIBITISHWA';
 
-      const orders = Array.isArray(data.orders)
-        ? data.orders
-        : [];
+    const orders = Array.isArray(data.orders)
+      ? data.orders
+      : [];
 
-      const customerName = orders.length
-        ? orders[0].customer_name || '-'
-        : '-';
+    const date = data.created_at
+      ? new Date(data.created_at).toLocaleDateString('en-GB')
+      : '-';
 
-      const totalPieces = orders.reduce(
-        (sum, o) => sum + Number(o.quantity || 0),
-        0
-      );
+    const customerName = orders.length
+      ? orders[0].customer_name || '-'
+      : '-';
 
-      const totalTons = orders.reduce(
-        (sum, o) => sum + Number(o.tons || 0),
-        0
-      );
+    const totalPieces = orders.reduce(
+      (sum, o) => sum + Number(o.quantity || 0), 0
+    );
 
-      const rows = orders.map((o, i) => `
+    const totalTons = orders.reduce(
+      (sum, o) => sum + Number(o.tons || 0), 0
+    );
+
+    const rows = orders.map((o, i) => {
+      const receiver = o.receiver_name
+        ? safe(o.receiver_name)
+        : 'Haijawekwa';
+
+      const receiverType = o.received_by
+        ? safe(o.received_by)
+        : '';
+
+      const signature = o.signature_data
+        ? `<img class="signature"
+             src="${safe(o.signature_data)}"
+             alt="Sahihi ya mpokeaji">`
+        : `<span class="unsigned">Haijasainiwa</span>`;
+
+      return `
         <tr>
           <td>${i + 1}</td>
           <td>${safe(o.order_date)}</td>
@@ -250,73 +293,74 @@
             ${o.status === 'delivered'
               ? 'Imefikishwa'
               : 'Inasubiri'}
+
+            <div class="receiver">
+              <strong>Aliyepokea:</strong>
+              ${receiver}
+              <br>
+              ${receiverType
+                ? safe(receiverType)
+                : ''}
+              <br>
+              <strong>Sahihi:</strong>
+              ${signature}
+            </div>
           </td>
         </tr>
-      `).join('');
-
-      receiptBox.innerHTML = `
-        <div class="details">
-
-          <strong>Mteja:</strong>
-          ${safe(customerName)}
-          <br>
-
-          <strong>Namba ya risiti:</strong>
-          ${safe(data.receipt_no)}
-          <br>
-
-          <strong>Tarehe ya kutolewa:</strong>
-          ${safe(date)}
-          <br>
-
-          <strong>Idadi ya oda:</strong>
-          ${orders.length}
-
-        </div>
-
-        <h2>TAARIFA ZA ODA</h2>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Tarehe</th>
-                <th>Kibali</th>
-                <th>Aina</th>
-                <th>Idadi/Mifuko</th>
-                <th>Tani</th>
-                <th>Eneo</th>
-                <th>Hali</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              ${rows || '<tr><td colspan="8">Hakuna oda.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="totals">
-          <span>
-            Jumla ya Oda:
-            <strong>${orders.length}</strong>
-          </span>
-
-          <span>
-            Idadi/Mifuko:
-            <strong>${totalPieces}</strong>
-          </span>
-
-          <span>
-            Jumla ya Tani:
-            <strong>${totalTons.toFixed(2)}</strong>
-          </span>
-        </div>
       `;
-    }
+    }).join('');
 
-    verifyReceipt();
-  </script>
+    receiptBox.innerHTML = `
+      <div class="details">
+        <strong>Mteja:</strong>
+        ${safe(customerName)}
+        <br>
+
+        <strong>Namba ya risiti:</strong>
+        ${safe(data.receipt_no)}
+        <br>
+
+        <strong>Tarehe:</strong>
+        ${safe(date)}
+        <br>
+
+        <strong>Idadi ya oda:</strong>
+        ${orders.length}
+      </div>
+
+      <h2>TAARIFA ZA ODA NA UPOKEAJI</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tarehe</th>
+              <th>Kibali</th>
+              <th>Aina</th>
+              <th>Idadi/Mifuko</th>
+              <th>Tani</th>
+              <th>Eneo</th>
+              <th>Hali na Mpokeaji</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${rows || '<tr><td colspan="8">Hakuna oda.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="totals">
+        <span>Oda: <strong>${orders.length}</strong></span>
+        <span>Idadi/Mifuko: <strong>${totalPieces}</strong></span>
+        <span>Tani: <strong>${totalTons.toFixed(2)}</strong></span>
+      </div>
+    `;
+  }
+
+  verifyReceipt();
+</script>
+
 </body>
 </html>
