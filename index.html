@@ -1417,6 +1417,16 @@ td:last-child {
     padding-top: 8px;
     font-size: 12px;
   }
+  .qr-section {
+  text-align: center;
+  margin: 12px 0;
+}
+
+#qrcode {
+  display: flex;
+  justify-content: center;
+  margin: 5px auto;
+}
 
   tr {
     break-inside: avoid;
@@ -1466,14 +1476,19 @@ td:last-child {
       </div>
 
       <div>
-        <strong>Namba ya Risiti:</strong> ${receiptNo}<br>
-        <strong>Tarehe:</strong> ${new Date().toLocaleDateString('en-GB')}
-      </div>
-    </div>
+  <strong>Namba ya Risiti:</strong> ${receiptNo}<br>
+  <strong>Tarehe:</strong> ${new Date().toLocaleDateString('en-GB')}
+</div>
+</div>
 
-    <table>
-      <thead>
-        <tr>
+<div class="qr-section">
+  <div id="qrcode"></div>
+  <p>Scan QR Code kuthibitisha uhalali wa risiti hii.</p>
+</div>
+
+<table>
+  <thead>
+    <tr>
           <th>#</th>
           <th>Tarehe</th>
           <th>Kibali</th>
@@ -1504,11 +1519,34 @@ td:last-child {
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>
+
 <script>
   window.onload = function() {
-    setTimeout(function() {
-      window.print();
-    }, 700);
+    const qrUrl =
+      'https://fundifix.github.io/meneja-mizigo/verify.html?token=${encodeURIComponent(receiptToken)}';
+
+    const qrBox = document.getElementById('qrcode');
+
+    if (window.QRCode) {
+      new QRCode(qrBox, {
+        text: qrUrl,
+        width: 110,
+        height: 110,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      setTimeout(function() {
+        window.print();
+      }, 1200);
+    } else {
+      qrBox.textContent = 'QR haikuweza kutengenezwa.';
+      setTimeout(function() {
+        window.print();
+      }, 700);
+    }
   };
 <\/script>
 
