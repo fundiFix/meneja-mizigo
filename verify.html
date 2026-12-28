@@ -9,11 +9,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 20px;
+      padding: 15px;
       background: #f3f4f6;
       color: #222;
       font-family: Georgia, "Times New Roman", serif;
@@ -21,7 +23,7 @@
 
     .container {
       max-width: 750px;
-      margin: 20px auto;
+      margin: 15px auto;
       background: white;
       padding: 24px;
       border: 1px solid #ddd;
@@ -61,12 +63,20 @@
     .details {
       line-height: 1.9;
       overflow-wrap: anywhere;
+      margin-bottom: 15px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 15px;
+      border: 1px solid #ddd;
     }
 
     table {
       width: 100%;
+      min-width: 700px;
       border-collapse: collapse;
-      margin-top: 15px;
       font-size: 13px;
     }
 
@@ -74,29 +84,64 @@
       border: 1px solid #aaa;
       padding: 8px 5px;
       text-align: left;
+      white-space: nowrap;
     }
 
-    th { background: #eee; }
+    th {
+      background: #eee;
+    }
+
+    .totals {
+      margin-top: 15px;
+      padding: 13px;
+      border-top: 1px solid #333;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
 
     .footer {
       text-align: center;
       margin-top: 25px;
       font-size: 12px;
       color: #555;
+      line-height: 1.6;
     }
 
     @media (max-width: 500px) {
-      .container { padding: 12px; }
-      table { font-size: 11px; }
-      th, td { padding: 6px 3px; }
+      body {
+        padding: 8px;
+      }
+
+      .container {
+        padding: 12px;
+        margin: 8px auto;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      .totals {
+        justify-content: flex-start;
+        flex-direction: column;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="container">
+
     <h1>AMERICAN HARDWARE</h1>
-    <p style="text-align:center">Dar es Salaam - Tegeta - Wazo</p>
+
+    <p style="text-align:center">
+      Dar es Salaam - Tegeta - Wazo
+    </p>
 
     <h2>UTHIBITISHO WA RISITI</h2>
 
@@ -111,6 +156,7 @@
       <br>
       Risiti hii imehakikiwa kupitia mfumo wa ROK MZIGO MENEJA.
     </div>
+
   </div>
 
   <script>
@@ -148,7 +194,8 @@
 
       if (!token) {
         result.className = 'status invalid';
-        result.textContent = 'QR haina token ya uthibitishaji.';
+        result.textContent =
+          'QR haina token ya uthibitishaji.';
         return;
       }
 
@@ -159,20 +206,36 @@
 
       if (error || !data || data.valid !== true) {
         result.className = 'status invalid';
-        result.textContent = 'RISITI HAIJATHIBITISHWA. Haijapatikana au token si sahihi.';
+        result.textContent =
+          'RISITI HAIJATHIBITISHWA. Haijapatikana au token si sahihi.';
         return;
       }
 
       result.className = 'status valid';
-      result.textContent = '✓ RISITI HALALI - IMETHIBITISHWA';
+      result.textContent =
+        '✓ RISITI HALALI - IMETHIBITISHWA';
 
       const date = data.created_at
-        ? new Date(data.created_at).toLocaleDateString('sw-TZ')
+        ? new Date(data.created_at).toLocaleDateString('en-GB')
         : '-';
 
       const orders = Array.isArray(data.orders)
         ? data.orders
         : [];
+
+      const customerName = orders.length
+        ? orders[0].customer_name || '-'
+        : '-';
+
+      const totalPieces = orders.reduce(
+        (sum, o) => sum + Number(o.quantity || 0),
+        0
+      );
+
+      const totalTons = orders.reduce(
+        (sum, o) => sum + Number(o.tons || 0),
+        0
+      );
 
       const rows = orders.map((o, i) => `
         <tr>
@@ -183,41 +246,73 @@
           <td>${safe(o.quantity)}</td>
           <td>${Number(o.tons || 0).toFixed(2)}</td>
           <td>${safe(o.destination)}</td>
-          <td>${o.status === 'delivered' ? 'Imefikishwa' : 'Inasubiri'}</td>
+          <td>
+            ${o.status === 'delivered'
+              ? 'Imefikishwa'
+              : 'Inasubiri'}
+          </td>
         </tr>
       `).join('');
 
       receiptBox.innerHTML = `
         <div class="details">
+
+          <strong>Mteja:</strong>
+          ${safe(customerName)}
+          <br>
+
           <strong>Namba ya risiti:</strong>
           ${safe(data.receipt_no)}
           <br>
+
           <strong>Tarehe ya kutolewa:</strong>
           ${safe(date)}
           <br>
+
           <strong>Idadi ya oda:</strong>
           ${orders.length}
+
         </div>
 
         <h2>TAARIFA ZA ODA</h2>
 
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Tarehe</th>
-              <th>Kibali</th>
-              <th>Aina</th>
-              <th>Idadi</th>
-              <th>Tani</th>
-              <th>Destination</th>
-              <th>Hali</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows || '<tr><td colspan="8">Hakuna oda.</td></tr>'}
-          </tbody>
-        </table>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tarehe</th>
+                <th>Kibali</th>
+                <th>Aina</th>
+                <th>Idadi/Mifuko</th>
+                <th>Tani</th>
+                <th>Eneo</th>
+                <th>Hali</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${rows || '<tr><td colspan="8">Hakuna oda.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="totals">
+          <span>
+            Jumla ya Oda:
+            <strong>${orders.length}</strong>
+          </span>
+
+          <span>
+            Idadi/Mifuko:
+            <strong>${totalPieces}</strong>
+          </span>
+
+          <span>
+            Jumla ya Tani:
+            <strong>${totalTons.toFixed(2)}</strong>
+          </span>
+        </div>
       `;
     }
 
