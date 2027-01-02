@@ -1758,7 +1758,10 @@ function renderPermits() {
                   onclick="goToOrderForPermit('${p.id}')">➕ Toa Oda</button>`
               : ''}
 
-            <button class="danger" onclick="deletePermit('${p.id}')">Futa</button>
+            ${p.is_archived
+  ? `<button class="danger sm" onclick="deletePermit('${p.id}')">Futa Kabisa</button>`
+  : `<button class="secondary sm" onclick="archivePermit('${p.id}')">Archive</button>`
+}
           </div>
         </div>
 
