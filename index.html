@@ -1692,9 +1692,11 @@ function renderPermits() {
     return { p, st, permitOrders, status, statusLabel, badgeClass };
   });
 
-  const list = permitData.filter(x =>
-    filter === 'all' || x.status === filter
-  );
+  const list = permitData.filter(x => {
+  if (filter === 'archived') return x.p.is_archived === true;
+  if (x.p.is_archived) return false;
+  return filter === 'all' || x.status === filter;
+});
 
   if (!list.length) {
     container.innerHTML = '<p class="meta">Hakuna vibali katika orodha hii.</p>';
