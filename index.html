@@ -1778,9 +1778,9 @@ function renderPermits() {
 
   // Chagua vibali vyenye salio la tani zaidi ya sifuri
   const available = permits.filter(p => {
-    const st = getPermitStats(p);
-    return st.remaining > 0;
-  });
+  const st = getPermitStats(p);
+  return !p.is_archived && st.remaining > 0;
+});
 
   if (!available.length) {
     sel.innerHTML = '<option value="">-- Hakuna Kibali chenye Salio --</option>';
